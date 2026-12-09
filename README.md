@@ -4,9 +4,9 @@ A shared, live tracker for running a charity golf tournament: sponsor outreach, 
 
 I built it for the volunteer board that runs our annual tournament. Before it, outreach lived in a mix of spreadsheets, a donor master file and group chats, so nobody could answer "who is talking to which company, and how close are we to the goal?" without a meeting.
 
-**[Try the demo](https://preinecke00.github.io/golf-tournament-crm/?demo)**. It runs on made-up sample data, needs no sign-in, and resets when you reload.
+**[Try the demo](https://preinecke00.github.io/golf-tournament-ypb-crm/?demo)**. It runs on made-up sample data, needs no sign-in, and resets when you reload.
 
-![Overview: goal progress and the four revenue streams](docs/overview.png)
+![Overview: goal progress and the four revenue streams](overview.png)
 
 ## What it does
 
@@ -20,7 +20,7 @@ I built it for the volunteer board that runs our annual tournament. Before it, o
 
 | Sponsors | Committees and tasks | Foursomes |
 |---|---|---|
-| ![Sponsors](docs/sponsors.png) | ![Committees](docs/committees.png) | ![Foursomes](docs/foursomes.png) |
+| ![Sponsors](sponsors.png) | ![Committees](committees.png) | ![Foursomes](foursomes.png) |
 
 ## How it works
 
