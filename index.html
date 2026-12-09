@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Golf Tournament CRM</title>
+<meta name="description" content="Sponsor, foursome and committee tracker for a charity golf tournament.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shared tool for a volunteer board
+   IDEA a golf scorecard and leaderboard, with the fundraising goal as the hole
+   PICTURE a fairway from tee to pin; the ball sits at dollars committed, hatched band shows open asks. Below it, the four-stream plan to the goal
+   COLOUR white ground, fairway green, sand, one flag red for overdue and the pin
+   TYPE Barlow Condensed for figures and titles + Inter for text
+   LAYOUT laptop: title + fairway full width, plan cards, tabs, list (left) and side panels (right); phone: stacked, list as cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5b6a61,#9fb0a5);--line:light-dark(#dfe6e1,#25362b);--panel:light-dark(#f4f7f4,#16241b);--fair:light-dark(#1f6b3a,#4fb873);--fairm:light-dark(#79b48a,#2f7a4a);--fair2:light-dark(#cfe5d4,#1f3d29);--sand:light-dark(#efe3bd,#4a4329);--flag:light-dark(#d33a22,#ff6a4f);--btn:light-dark(#14201a,#e8efe9);--btnink:light-dark(#fff,#0f1a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.5vw,48px);line-height:1.05;margin:0}
+h2{font-size:24px;margin:0 0 10px}
+h3{font-size:20px;margin:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.sub{color:var(--mute);margin:6px 0 0}
+.event{font-weight:600;color:var(--ink)}
+.goal{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;font-weight:500}
+.goal input{width:110px}
+.fig{position:relative;height:160px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px Inter,sans-serif;fill:var(--mute)}
+svg .big{font:700 20px "Barlow Condensed",sans-serif;fill:var(--ink)}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .num{font-size:30px;line-height:1}
+.card .of{color:var(--mute);font-size:14px;white-space:nowrap}
+.card p{margin:0;font-size:13px;color:var(--mute)}
+.card ul{margin:2px 0 0;padding:0;list-style:none;font-size:13px}
+.card li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px dashed var(--line)}
+.card li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.card label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);font-weight:500}
+.card label input{width:100px;font-size:14px;padding:4px 8px}
+.track{height:8px;background:var(--fair2);border-radius:4px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;background:var(--fair)}
+.track i.p{background:var(--fairm);opacity:.55}
+.planNote{font-size:13px;color:var(--mute);margin:10px 0 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-size:16px;white-space:nowrap}
+.tab[aria-selected=true]{border-bottom-color:var(--fair);color:var(--fair)}
+.main{display:grid;gap:24px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 320px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.bar input[type=search]{flex:1 1 200px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--fair);outline-offset:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--fair)}
+button{font:600 15px Inter,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+button:hover{border-color:var(--ink)}
+.primary{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:5px 10px;min-height:34px;font-weight:500;font-size:13px;border-radius:99px}
+.chip b{margin-left:4px}
+.chip[aria-pressed=true]{background:var(--fair);color:#fff;border-color:var(--fair)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+td small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.hist{font-size:12px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--fair2);margin:3px 4px 0 0}
+.tag.sand{background:var(--sand)}
+.tag.line{background:none;border:1px solid var(--line)}
+.tag.need{background:none;border:1px dashed var(--flag);color:var(--flag)}
+tr.ph td{color:var(--mute);font-style:italic}
+.amt{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.late{color:var(--flag);font-weight:600}
+td select{font-size:14px;padding:5px 6px;max-width:170px}
+select.un{border-style:dashed;color:var(--flag)}
+.empty{padding:36px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.more{display:block;margin:10px auto 0}
+.side{display:grid;gap:20px;align-content:start}
+.panel{background:var(--panel);border-radius:10px;padding:14px 16px}
+.panel h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2 button{font:500 13px Inter,sans-serif;min-height:30px;padding:4px 10px}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.lb li:last-child{border:0}
+.lb .r{color:var(--mute);font-size:13px}
+.lb small{display:block;color:var(--mute);font-size:13px}
+.lb .num{font-size:20px;white-space:nowrap}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.inv .nm small{color:var(--mute);font-size:13px;margin-left:4px}
+.inv .st{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inv .st.out{color:var(--fair);font-weight:600}
+.inv .st.over{color:var(--flag);font-weight:600}
+.inv .meter{grid-column:1/-1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:8px;display:flex}
+.meter i{display:block;height:100%;background:var(--fair)}
+.meter i.p{background:var(--fairm);opacity:.6}
+.note{font-size:13px;color:var(--mute)}
+.banner{background:var(--sand);color:#3a3216;padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.baskets{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:18px}
+.basket{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.basket.auction{background:var(--sand);border-color:var(--sand);color:#3a3216}
+.basket.auction .note{color:#5b5230}
+.basket .num{font-size:24px}
+.basket ul{margin:0;padding-left:16px;font-size:13px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:6px 0 10px}
+.slot{height:40px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font:600 12px Inter,sans-serif;color:var(--mute)}
+.slot.s{background:var(--fairm);border-color:var(--fairm);color:#fff}
+.slot.p{background:var(--fair);border-color:var(--fair);color:#fff}
+.slot.q{background:repeating-linear-gradient(45deg,var(--fair2) 0 5px,var(--bg) 5px 10px)}
+.slot.set{outline:2px solid var(--ink);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+.settings{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:6px}
+.settings input{width:100px}
+.ck{text-align:center}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,20,14,.45)}
+form{padding:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+label.inline{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:15px}
+.warn{color:var(--flag);font-size:13px;font-weight:600}
+.hint{color:var(--fair);font-size:13px;font-weight:600}
+.histBox{background:var(--panel);border-radius:8px;padding:8px 12px;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.acts .del{margin-right:auto;color:var(--flag)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);font-weight:500;font-size:15px;cursor:pointer}
+.seg input{margin:0}
+.players{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
+.pkrow{display:grid;grid-template-columns:minmax(0,1fr) 100px 70px 80px 40px;gap:6px;margin-bottom:6px;align-items:center}
+.pkrow input{font-size:14px;padding:6px 8px}
+.pkrow button{min-height:34px;padding:4px}
+
+.comms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:18px}
+.comm{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start;background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:0}
+.comm[aria-pressed=true]{outline:2px solid var(--fair);outline-offset:-2px}
+.comm h3{font-size:18px}
+.comm .ppl{font-size:13px;color:var(--mute)}
+.comm .cnt{display:flex;gap:10px;font-size:13px;color:var(--mute)}
+.comm .cnt b{color:var(--ink)}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px}
+.kpis div{display:grid}
+.kpis .num{font-size:28px;line-height:1}
+.kpis span:last-child{font-size:13px;color:var(--mute)}
+.kpis .bad .num{color:var(--flag)}
+.linked{display:inline-block;font-size:12px;color:var(--fair);font-weight:600;margin-top:3px}
+.pr-High{color:var(--flag);font-weight:600}
+tr.done td{opacity:.55}
+.ms li{grid-template-columns:62px minmax(0,1fr) 22px}
+.ms li.past span:first-child{text-decoration:line-through}
+.cpick{display:flex;flex-wrap:wrap;gap:4px}
+.cpick label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:2px 8px 2px 4px;cursor:pointer}
+.cpick input{width:14px;height:14px;margin:0}
+.cpick label:has(input:checked){background:var(--fair2);border-color:var(--fair2)}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.pkrow{grid-template-columns:minmax(0,1fr) 80px 50px 60px 36px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}.stack td>div{text-align:right}}
+.userbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:10px;min-height:34px}
+.userbar button{min-height:32px;padding:4px 10px;font:500 13px Inter,sans-serif}
+.userbar .pill{background:var(--sand);color:#3a3216;border-radius:99px;padding:3px 10px;font-weight:600}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}
+#gate .box{max-width:420px;display:grid;gap:14px;text-align:center}
+#gate h1{font-size:40px}
+#gate p{margin:0;color:var(--mute)}
+#gate .err{color:var(--flag);font-weight:600}
+#gate a{color:var(--fair)}
+.acc{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;max-height:50vh;overflow:auto}
+.acc li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.acc li span{overflow-wrap:anywhere}
+.acc button{min-height:30px;padding:2px 8px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="gate"><div class="box"><h1>Golf Tournament CRM</h1><p id="gateMsg">Loading…</p><p class="err" id="gateErr" hidden></p><div id="gateActs"></div><p><a href="?demo">View the demo with sample data</a></p></div></div>
+
+<section class="band"><div class="wrap">
+  <div class="userbar" id="userbar"></div>
+  <div class="top">
+    <div>
+      <h1 id="appTitle">Golf Tournament Tracker</h1>
+      <p class="sub"><span id="orgLine"></span> <span class="event" id="eventLine"></span></p>
+    </div>
+    <label class="goal" for="goalIn">Goal $ <input id="goalIn" type="number" min="0" step="1000" value="60000"></label>
+  </div>
+  <div class="fig" id="fig"><svg id="fw" aria-label="Progress toward fundraising goal"></svg></div>
+  <h2 style="margin-top:8px">Path to the goal</h2>
+  <div class="plan" id="plan"></div>
+  <p class="planNote" id="planNote"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div id="banner" class="banner" hidden></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sponsors" type="button">Sponsors</button>
+    <button class="tab" role="tab" data-tab="raffle" type="button">Raffle, auction &amp; in-kind</button>
+    <button class="tab" role="tab" data-tab="foursomes" type="button">Foursomes</button>
+    <button class="tab" role="tab" data-tab="tasks" type="button">Committees &amp; tasks</button>
+    <button class="tab" role="tab" data-tab="board" type="button">Board</button>
+  </div>
+
+  <div id="view-sponsors" class="main view">
+    <div>
+      <div class="bar">
+        <input type="search" id="q" placeholder="Search company, contact, notes">
+        <select id="fOwner"><option value="">All board members</option></select>
+        <select id="sort"><option value="life">Sort: lifetime giving</option><option value="follow">Sort: next follow-up</option><option value="company">Sort: company A to Z</option><option value="amount">Sort: ask amount</option><option value="updated">Sort: recently updated</option></select>
+        <button class="primary" id="addBtn" type="button">+ Add sponsor</button>
+      </div>
+      <div class="chips" id="segChips"></div>
+      <div class="chips" id="chips"></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Main contact</th><th>Board member</th><th>Status</th><th class="amt">Amount</th><th>Follow up</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <button type="button" class="more" id="moreS" hidden>Show more</button>
+      <div id="empty" class="empty" hidden><b>No sponsors yet</b>Add the first company you plan to approach.</div>
+      <p class="note" style="margin-top:10px"><button type="button" class="csv" data-c="s">Export CSV</button></p>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>Package inventory <button type="button" id="editPk">Edit packages</button></h2><div class="inv" id="inv"></div><p class="note" id="invTot"></p></div>
+      <div class="panel"><h2>Overdue follow-ups</h2><ol class="lb" id="late"></ol></div>
+    </aside>
+  </div>
+
+  <div id="view-raffle" class="view" hidden>
+    <h2>Baskets and silent auction</h2>
+    <div class="baskets" id="baskets"></div>
+    <div class="bar">
+      <input type="search" id="rq" placeholder="Search donor, item, basket">
+      <select id="rType"><option value="">All types</option><option>Raffle item</option><option>Silent auction</option><option>In-kind</option></select>
+      <select id="rCat"><option value="">All categories</option></select>
+      <select id="rOwner"><option value="">All board members</option></select>
+      <button class="primary" id="addR" type="button">+ Add donor</button>
+    </div>
+    <div class="chips" id="rChips"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Donor</th><th>Contact</th><th>Board member</th><th>Status</th><th class="amt">Item and value</th><th>Follow up</th></tr></thead><tbody id="rrows"></tbody></table></div>
+    <button type="button" class="more" id="moreR" hidden>Show more</button>
+    <p class="note" style="margin-top:10px"><button type="button" class="csv" data-c="i">Export CSV</button> Item values are not cash. Raffle tickets and auction bids count toward the goal through the plan cards above.</p>
+  </div>
+
+  <div id="view-foursomes" class="main view" hidden>
+    <div>
+      <div class="settings">
+        <label class="goal" for="teamPrice">Foursome price $ <input id="teamPrice" type="number" min="0" step="50"></label>
+        <label class="goal" for="fieldCap">Field size (teams) <input id="fieldCap" type="number" min="1" max="80" value="28"></label>
+      </div>
+      <div class="sheet" id="sheet" aria-label="Tee sheet"></div>
+      <div class="legend" id="legend"></div>
+      <div class="bar" style="margin-top:16px">
+        <input type="search" id="tq" placeholder="Search team, captain, player">
+        <select id="tKind"><option value="">All teams</option><option>Paid team</option><option>Sponsor foursome</option></select>
+        <button class="primary" id="addTeam" type="button">+ Add foursome</button>
+      </div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Team</th><th>Captain</th><th>Players</th><th>Board member</th><th>Status</th><th class="amt">Fee</th></tr></thead><tbody id="trows"></tbody></table></div>
+      <div id="tempty" class="empty" hidden><b>No foursomes yet</b>Add a paid team, or commit a sponsor with an included foursome and it appears here as a roster to fill.</div>
+      <p class="note" style="margin-top:10px"><button type="button" class="csv primary" data-c="r">Course roster CSV</button> <button type="button" class="csv" data-c="t">Export teams CSV</button><br>Foursomes included with a sponsorship carry no fee; the sponsorship already counts toward the goal.</p>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>Field at a glance</h2><div class="inv" id="fieldSum"></div></div>
+      <div class="panel"><h2>Rosters still needed</h2><ol class="lb" id="need"></ol></div>
+    </aside>
+  </div>
+
+  <div id="view-tasks" class="main view" hidden>
+    <div>
+      <div class="comms" id="comms"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="bar">
+        <input type="search" id="kq" placeholder="Search tasks, notes, workstream">
+        <select id="kOwner"><option value="">All owners</option></select>
+        <select id="kSort"><option value="due">Sort: due date</option><option value="id">Sort: task ID</option><option value="pri">Sort: priority</option></select>
+        <button class="primary" id="addTask" type="button">+ Add task</button>
+      </div>
+      <div class="chips" id="kChips"></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Task</th><th>Committee</th><th>Owner</th><th>Status</th><th>Due</th></tr></thead><tbody id="krows"></tbody></table></div>
+      <p class="note" style="margin-top:10px"><button type="button" class="csv" data-c="k">Export tasks CSV</button> Tasks marked "From the tracker" pull live numbers from the sponsor, raffle and foursome tabs.</p>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>Milestones</h2><ol class="lb ms" id="ms"></ol></div>
+      <div class="panel"><h2>Due in the next 14 days</h2><ol class="lb" id="soon"></ol></div>
+    </aside>
+  </div>
+
+  <div id="view-board" class="main view" hidden>
+    <div>
+      <h2>Board roster and contributions</h2>
+      <p class="note">Each member gives $5 in scratch-offs for the Lucky 7 basket and one bottle (about $20) for the auction wheelbarrow.</p>
+      <form id="mfrm" class="bar" style="padding:0"><input id="mName" placeholder="Board member name" autocomplete="off" style="flex:1 1 220px"><button class="primary" type="submit">+ Add member</button></form>
+      <div class="scroll"><table class="stack"><thead><tr><th>Member</th><th>Committees</th><th class="amt">Assigned</th><th class="amt">Secured</th><th class="ck">Scratch-offs</th><th class="ck">Bottle</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
+      <div id="mempty" class="empty" hidden><b>No board members listed yet</b>Add each member once. Names here fill the board member dropdowns everywhere.</div>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>Board leaderboard</h2><ol class="lb" id="lb"></ol></div>
+    </aside>
+  </div>
+</div></section>
+
+<dialog id="dlg"><form id="frm">
+  <h2 id="dlgTitle">Add sponsor</h2>
+  <div class="grid">
+    <div class="full seg" id="typeSeg"><label><input type="radio" name="type" value="Sponsorship" checked> Sponsorship</label><label><input type="radio" name="type" value="Raffle item"> Raffle item</label><label><input type="radio" name="type" value="Silent auction"> Silent auction</label><label><input type="radio" name="type" value="In-kind"> In-kind (food, swag)</label></div>
+    <label class="full">Company or donor *<input id="company" required autocomplete="off"><span id="dupe" class="warn" hidden></span></label>
+    <div class="full histBox" id="histBox" hidden></div>
+    <label>Main contact name<input id="contact"></label>
+    <label>Contact title<input id="ctitle"></label>
+    <label>Contact email<input id="email" type="email"></label>
+    <label>Contact phone<input id="phone" type="tel"></label>
+    <label class="full">Address<input id="address"></label>
+    <label>Board member reaching out<input id="owner" list="owners" autocomplete="off" placeholder="Unassigned"></label>
+    <label>Board connection<input id="connection" placeholder="e.g. a board member's cousin"></label>
+    <label>Segment<select id="seg"><option>New prospect</option><option>Renew (2026)</option><option>Win back</option><option>Past raffle donor</option><option>In-kind</option></select></label>
+    <label>Status<select id="status"></select></label>
+    <label class="spon full">Sponsorship package<select id="level"></select><span id="lvlNote" class="hint"></span></label>
+    <label class="spon">Amount asked ($)<input id="ask" type="number" min="0" step="50"></label>
+    <label class="spon">Amount committed ($)<input id="committed" type="number" min="0" step="50" placeholder="fills from ask"></label>
+    <label class="spon inline"><input type="checkbox" id="logo"> Logo received</label>
+    <label class="spon inline"><input type="checkbox" id="thanks"> Thank-you sent</label>
+    <label class="raf full" hidden>Item or experience<input id="item" placeholder="e.g. $50 gift card, round for four"></label>
+    <label class="raf" hidden>Basket or auction lot<input id="basket" list="basketList" autocomplete="off"></label>
+    <label class="raf" hidden>Estimated value ($)<input id="value" type="number" min="0" step="10"></label>
+    <label class="raf" hidden>Category<input id="cat" list="catList" autocomplete="off"></label>
+    <label class="raf inline" hidden><input type="checkbox" id="thanksR"> Thank-you sent</label>
+    <label>Last contacted<input id="last" type="date"></label>
+    <label>Next follow-up<input id="next" type="date"></label>
+    <label class="full">Notes<textarea id="notes" rows="3"></textarea></label>
+  </div>
+  <p id="err" class="warn" hidden></p>
+  <div class="acts"><button type="button" class="del" id="delBtn" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="save">Save</button></div>
+</form></dialog>
+
+<dialog id="tdlg"><form id="tfrm">
+  <h2 id="tTitle">Add foursome</h2>
+  <div class="grid">
+    <div class="full seg"><label><input type="radio" name="kind" value="Paid team" checked> Paid team</label><label><input type="radio" name="kind" value="Sponsor foursome"> Included with sponsorship</label></div>
+    <label class="full tsp" hidden>Sponsor<select id="t_sponsor"></select></label>
+    <label>Team or company name *<input id="t_name" required autocomplete="off"><span id="tAlso" class="hint" hidden></span></label>
+    <label>Board member<input id="t_owner" list="owners" autocomplete="off" placeholder="Unassigned"></label>
+    <label>Status<select id="t_status"></select></label>
+    <label>Starting hole<select id="t_start"></select><span id="startWarn" class="warn" hidden></span></label>
+    <label>Captain email<input id="t_email" type="email"></label>
+    <label>Captain phone<input id="t_phone" type="tel"></label>
+    <div class="full players"><b>Players for the course (name and handicap)</b>
+      <div class="pl"><input id="t_captain" placeholder="Player 1 (captain)" aria-label="Player 1, captain"><input id="t_h1" placeholder="Hcp" aria-label="Player 1 handicap" inputmode="decimal"></div>
+      <div class="pl"><input id="t_p2" placeholder="Player 2" aria-label="Player 2"><input id="t_h2" placeholder="Hcp" aria-label="Player 2 handicap" inputmode="decimal"></div>
+      <div class="pl"><input id="t_p3" placeholder="Player 3" aria-label="Player 3"><input id="t_h3" placeholder="Hcp" aria-label="Player 3 handicap" inputmode="decimal"></div>
+      <div class="pl"><input id="t_p4" placeholder="Player 4" aria-label="Player 4"><input id="t_h4" placeholder="Hcp" aria-label="Player 4 handicap" inputmode="decimal"></div>
+    </div>
+    <label class="tpaid">Fee ($)<input id="t_fee" type="number" min="0" step="50"></label>
+    <label>Next follow-up<input id="t_next" type="date"></label>
+    <label class="full">Notes (shirt sizes, dietary needs, cart pairings)<textarea id="t_notes" rows="2"></textarea></label>
+  </div>
+  <p id="terr" class="warn" hidden></p>
+  <div class="acts"><button type="button" class="del" id="tdel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="tsave">Save</button></div>
+</form></dialog>
+
+<dialog id="pdlg"><form id="pfrm">
+  <h2>Sponsorship packages</h2>
+  <p class="note">Edit as the board finalizes 2027 offerings. Quantity 0 means unlimited. Records keep their package name, so rename carefully.</p>
+  <div class="pkrow note"><span>Package</span><span>Price $</span><span>Qty</span><span>Foursomes</span><span></span></div>
+  <div id="pkRows"></div>
+  <button type="button" id="pkAdd">+ Add package</button>
+  <p id="perr" class="warn" hidden></p>
+  <div class="acts"><button type="button" class="cancel">Cancel</button><button class="primary" type="submit">Save packages</button></div>
+</form></dialog>
+
+<dialog id="kdlg"><form id="kfrm">
+  <h2 id="kTitle">Add task</h2>
+  <div class="grid">
+    <label class="full">Task or deliverable *<input id="k_title" required autocomplete="off"></label>
+    <label>Committee<select id="k_committee"></select></label>
+    <label>Workstream<input id="k_stream" placeholder="e.g. Sponsor outreach"></label>
+    <label>Owner<select id="k_owner"></select></label>
+    <label>Status<select id="k_status"></select></label>
+    <label>Start date<input id="k_start" type="date"></label>
+    <label>Due date<input id="k_due" type="date"></label>
+    <label>Priority<select id="k_priority"><option>High</option><option>Medium</option><option>Low</option></select></label>
+    <label>Depends on<input id="k_deps" placeholder="e.g. Sponsor logos received"></label>
+    <div class="full histBox" id="kLink" hidden></div>
+    <label class="full">Notes and updates<textarea id="k_notes" rows="3"></textarea></label>
+  </div>
+  <p id="kerr" class="warn" hidden></p>
+  <div class="acts"><button type="button" class="del" id="kdel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="ksave">Save</button></div>
+</form></dialog>
+
+<datalist id="owners"></datalist>
+<datalist id="basketList"></datalist>
+<datalist id="catList"></datalist>
+
+<script type="module" src="backend.js"></script>
+<script type="module">
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(+n||0).toLocaleString('en-US');
+const STATUSES=['Not started','Contacted','In conversation','Committed','Received','Declined'];
+const TSTAT=['Prospect','Committed','Paid','Declined'];
+const SEGS=['Renew (2026)','Win back','New prospect','Past raffle donor','In-kind'];
+const WON=new Set(['Committed','Received']);
+const OPEN=new Set(['Not started','Contacted','In conversation']);
+const DEF_PK=[
+ {k:'Presenting',p:10000,n:1,f:2},{k:'Reception',p:5000,n:1,f:1},{k:'Cart',p:3500,n:1,f:1},{k:'Beverage',p:2500,n:1,f:1},
+ {k:'Driving range',p:1500,n:1,f:1},{k:'Swag: Gold',p:1750,n:1,f:0},{k:'Swag: Silver',p:1250,n:1,f:0},{k:'Swag: Bronze',p:750,n:1,f:0},
+ {k:'Bag',p:1500,n:1,f:0},{k:'Hole-in-one',p:1350,n:2,f:1},{k:'Contest',p:1350,n:2,f:1},{k:'Birdie',p:900,n:9,f:1},{k:'Hole',p:500,n:9,f:0}];
+const BASKETS=['Lucky 7 basket','Family Fun basket','Date Night basket','Golfer basket','Masters basket'];
+const LOTS=['Vacation rental','Alcohol wheelbarrow','Auction lot 3'];
+const DEF_CONF={title:'Golf Tournament Tracker',org:'',notes:{},inventoryNote:'',goal:60000,teamPrice:600,fieldCap:28,eventDate:'',eventName:'',venue:'',
+  targets:{sponsor:40000,teams:7200,dayof:9800,auction:3000},actual:{dayof:0,auction:0},winbackTarget:6000};
+const today=new Date().toISOString().slice(0,10);
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const slotLab=(i,cap)=>cap<=36?`${Math.floor(i/2)+1}${i%2?'B':'A'}`:String(i+1);
+let rows=[],teams=[],members=[],col=null,tcol=null,mcol=null,cfg=null,pkdoc=null,conf=structuredClone(DEF_CONF),PK=DEF_PK.slice();
+let tasks=[],miles=[],comm={list:[],coordinator:''},kcol=null,mscol=null,cdoc=null,kEditing=null,kStatusF='',commF='',kDelArmed=false;
+const KSTAT=['Not Started','In Progress','Waiting','On Hold','Complete'];
+const DEF_COMM=['Sponsorship','Raffle & Silent Auction','Marketing & Communications','Golfer Experience','Volunteer & Athlete Engagement'];
+let editing=null,tEditing=null,statusF='',segF='',rStatusF='',delArmed=false,tDelArmed=false,limS=60,limR=60,curTab='sponsors';
+const T=()=>Object.fromEntries(PK.map(t=>[t.k,t]));
+
+$('#status').innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join('');
+$('#k_status').innerHTML=KSTAT.map(s=>`<option>${s}</option>`).join('');
+$('#t_status').innerHTML=TSTAT.map(s=>`<option>${s}</option>`).join('');
+
+const isSpon=r=>r.type==='Sponsorship';
+const committedOf=r=>+r.committed||+r.ask||0;
+const amountOf=r=>isSpon(r)?(WON.has(r.status)?committedOf(r):(+r.ask||0)):(+r.value||0);
+const tierSold=k=>rows.filter(r=>isSpon(r)&&r.level===k&&WON.has(r.status)).length;
+const tierPend=k=>rows.filter(r=>isSpon(r)&&r.level===k&&r.status==='In conversation').length;
+const paidTeam=t=>t.kind!=='Sponsor foursome';
+const teamWon=t=>t.status==='Committed'||t.status==='Paid';
+const sponsorSlots=()=>{const tt=T();return rows.filter(r=>isSpon(r)&&WON.has(r.status)&&tt[r.level]?.f).map(r=>({r,f:tt[r.level].f,have:teams.filter(t=>t.sponsorId===r.id&&t.status!=='Declined').length}))};
+const histText=h=>h&&typeof h==='object'?Object.keys(h).sort().reverse().map(y=>`’${y.slice(2)} ${h[y]}`).join(' · '):'';
+
+function stats(){
+  const spon=rows.filter(isSpon),pt=teams.filter(paidTeam);
+  const won=spon.filter(r=>WON.has(r.status));
+  const sC=won.reduce((a,r)=>a+committedOf(r),0);
+  const bySeg=s=>won.filter(r=>(r.seg||'New prospect')===s).reduce((a,r)=>a+committedOf(r),0);
+  const renewAll=spon.filter(r=>r.seg==='Renew (2026)');
+  const tC=pt.filter(teamWon).reduce((a,t)=>a+(+t.fee||0),0);
+  const open=spon.filter(r=>OPEN.has(r.status)&&r.status!=='Not started').reduce((a,r)=>a+(+r.ask||0),0);
+  const dayof=+conf.actual?.dayof||0,auction=+conf.actual?.auction||0;
+  const sf=sponsorSlots().reduce((a,x)=>a+x.f,0),pf=pt.filter(teamWon).length,qf=pt.filter(t=>t.status==='Prospect').length;
+  const top=won.filter(r=>r.level==='Presenting'||r.level==='Reception');
+  return {sC,tC,dayof,auction,committed:sC+tC+dayof+auction,open,sf,pf,qf,
+    renewC:bySeg('Renew (2026)'),renewBase:renewAll.reduce((a,r)=>a+(+r.ask||0),0),renewN:renewAll.length,renewWon:renewAll.filter(r=>WON.has(r.status)).length,
+    wbC:bySeg('Win back'),newC:bySeg('New prospect')+bySeg('Past raffle donor')+bySeg('In-kind'),topC:top.reduce((a,r)=>a+committedOf(r),0),topN:top.length,
+    received:spon.filter(r=>r.status==='Received').reduce((a,r)=>a+committedOf(r),0)+pt.filter(t=>t.status==='Paid').reduce((a,t)=>a+(+t.fee||0),0)};
+}
+
+const fig=$('#fig'),svg=$('#fw');
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+  const s=stats(),goal=conf.goal||1,L=28,R=W-60,y=H*0.6,h=40,span=R-L;
+  const px=v=>L+span*Math.min(1,v/goal);
+  const cx=px(s.committed),ox=px(s.committed+s.open);
+  const ticks=[0,.25,.5,.75,1].filter((t,i)=>W>=520||i%2===0);
+  svg.innerHTML=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--fair2)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--fair)" stroke-width="2" opacity=".35"/></pattern></defs>
+  <rect x="${L-18}" y="${y-h/2}" width="${span+50}" height="${h}" rx="${h/2}" fill="var(--fair2)"/>
+  <ellipse cx="${R+8}" cy="${y}" rx="44" ry="${h/2+8}" fill="var(--fair2)"/>
+  <ellipse cx="${L+span*.62}" cy="${y+h/2+6}" rx="34" ry="9" fill="var(--sand)"/>
+  <rect x="${L}" y="${y-h/2+8}" width="${Math.max(0,ox-L)}" height="${h-16}" rx="${(h-16)/2}" fill="url(#hatch)"/>
+  <rect x="${L}" y="${y-h/2+8}" width="${Math.max(h-16,cx-L)}" height="${h-16}" rx="${(h-16)/2}" fill="var(--fair)"/>
+  <rect x="${L-10}" y="${y-4}" width="8" height="8" fill="var(--mute)"/>
+  <line x1="${R}" y1="${y}" x2="${R}" y2="${y-74}" stroke="var(--ink)" stroke-width="2"/>
+  <path d="M${R} ${y-74} l28 9 l-28 9z" fill="var(--flag)"/>
+  <circle cx="${R}" cy="${y}" r="5" fill="var(--ink)"/>
+  <circle cx="${cx}" cy="${y}" r="10" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>
+  ${ticks.map(t=>`<text x="${L+span*t}" y="${y+h/2+26}" text-anchor="${t===0?'start':t===1?'end':'middle'}">${money(goal*t)}</text>`).join('')}
+  <text class="big" x="${Math.min(Math.max(cx,L+60),R-120)}" y="${y-h/2-14}" text-anchor="middle">${money(s.committed)} committed · ${Math.round(100*s.committed/goal)}%</text>
+  ${s.open?`<text x="${R-34}" y="${y-h/2-40}" text-anchor="end">+ ${money(s.open)} in active asks</text>`:''}`;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+function bar(v,t,p=0){const a=t?Math.min(100,100*v/t):0,b=t?Math.min(100-a,100*p/t):0;return `<div class="track"><i style="width:${a}%"></i><i class="p" style="width:${b}%"></i></div>`}
+function renderPlan(){
+  const s=stats(),tg=conf.targets||DEF_CONF.targets,cap=conf.fieldCap||28,price=+conf.teamPrice||0;
+  const sold=s.sf+s.pf,openSpots=Math.max(0,cap-s.sf-s.pf),teamNeed=price?Math.ceil(tg.teams/price):0;
+  const items=rows.filter(r=>!isSpon(r)&&WON.has(r.status)),auctionItems=items.filter(r=>r.type==='Silent auction');
+  const days=conf.eventDate?Math.ceil((new Date(conf.eventDate+'T12:00:00')-new Date(today+'T12:00:00'))/864e5):0;
+  $('#appTitle').textContent=conf.title||DEF_CONF.title;document.title=conf.title||DEF_CONF.title;$('#orgLine').textContent=conf.org?conf.org+'.':'';
+  $('#eventLine').textContent=[conf.eventName,conf.eventDate&&new Date(conf.eventDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),conf.venue,days>0&&`${days} days out`].filter(Boolean).join(' · ');
+  const cards=[
+   {h:'Sponsorships',v:s.sC,t:tg.sponsor,list:[[`Renewals, ${s.renewWon} of ${s.renewN} back`,`${money(s.renewC)} / ${money(s.renewBase)}`],[`Presenting or Reception sold (${s.topN})`,money(s.topC)],['Win-backs',`${money(s.wbC)} / ${money(conf.winbackTarget||6000)}`],['New sponsors',money(s.newC)]],foot:conf.notes?.sponsor||''},
+   {h:'Foursomes',v:s.tC,t:tg.teams,list:[['Paid teams committed',`${s.pf}${teamNeed?` / ${teamNeed}`:''}`],['Price per team',price?money(price):'not set'],['Open spots in field',`${openSpots} of ${cap}`]],foot:conf.notes?.teams||''},
+   {h:'Day-of fundraising',v:s.dayof,t:tg.dayof,input:'dayof',list:[['Activity holes, Bottle Bonanza, raffle tickets',''],['Activity cards pre-sold before the event','']],foot:conf.notes?.dayof||''},
+   {h:'Silent auction',v:s.auction,t:tg.auction,input:'auction',list:[['Lots secured',`${auctionItems.length} of 3`],['Raffle and basket items secured',String(items.length-auctionItems.length)]],foot:conf.notes?.auction||''}];
+  $('#plan').innerHTML=cards.map(c=>`<div class="card"><div class="row"><h3>${c.h}</h3><span class="of">target ${money(c.t)}</span></div><div class="row"><span class="num">${money(c.v)}</span><span class="of">${c.t?Math.round(100*c.v/c.t):0}%</span></div>${bar(c.v,c.t)}<ul>${c.list.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>${c.input?`<label>Raised so far $ <input type="number" min="0" step="50" data-act="${c.input}" value="${+conf.actual?.[c.input]||''}"></label>`:''}${c.foot?`<p>${esc(c.foot)}</p>`:''}</div>`).join('');
+  const sum=Object.values(tg).reduce((a,b)=>a+(+b||0),0);
+  $('#planNote').textContent=`Targets add up to ${money(sum)}${sum!==conf.goal?`, which is ${money(Math.abs(conf.goal-sum))} ${sum<conf.goal?'short of':'over'} the goal`:''}. Received so far: ${money(s.received)}.`;
+}
+$('#plan').addEventListener('change',e=>{const k=e.target.dataset.act;if(!k)return;conf.actual={...conf.actual,[k]:+e.target.value||0};saveConf()});
+
+const isLate=r=>r.next&&r.next<today&&OPEN.has(r.status);
+const tLate=t=>t.next&&t.next<today&&t.status==='Prospect';
+const ownerNames=()=>[...new Set([...members.map(m=>m.name),...tasks.map(t=>t.owner),...rows.map(r=>r.owner),...teams.map(t=>t.owner)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+const ownerSel=(r,attr)=>`<select ${attr}="${esc(r.id)}" class="${r.owner?'':'un'}" aria-label="Board member"><option value="">Unassigned</option>${ownerNames().map(o=>`<option${o===r.owner?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const statusSel=r=>`<select data-st="${esc(r.id)}" aria-label="Status">${STATUSES.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`;
+function ownerMatch(r,o){return !o||(o==='__un'?!r.owner:r.owner===o)}
+function sorter(k){return {life:(a,b)=>(+b.lifetime||0)-(+a.lifetime||0)||a.company.localeCompare(b.company),company:(a,b)=>a.company.localeCompare(b.company),amount:(a,b)=>amountOf(b)-amountOf(a),updated:(a,b)=>(b.updatedAt||0)-(a.updatedAt||0),follow:(a,b)=>(a.next||'9999').localeCompare(b.next||'9999')||a.company.localeCompare(b.company)}[k]}
+const playsToo=r=>teams.some(t=>t.sponsorId===r.id||norm(t.name)===norm(r.company));
+
+function renderSponsors(){
+  const spon=rows.filter(isSpon);
+  const segCount=s=>spon.filter(r=>(r.seg||'New prospect')===s).length;
+  $('#segChips').innerHTML=[['','All segments',spon.length],...['Renew (2026)','Win back','New prospect'].map(s=>[s,s,segCount(s)]),['__un','Unassigned',spon.filter(r=>!r.owner).length]].map(([v,l,n])=>`<button type="button" class="chip" data-seg="${esc(v)}" aria-pressed="${segF===v}">${esc(l)}<b>${n}</b></button>`).join('');
+  const base=spon.filter(r=>!segF||(segF==='__un'?!r.owner:(r.seg||'New prospect')===segF));
+  const counts={};base.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+  $('#chips').innerHTML=[['','Any status',base.length],...STATUSES.map(s=>[s,s,counts[s]||0]),['late','Overdue',base.filter(isLate).length]].map(([v,l,n])=>`<button type="button" class="chip" data-s="${esc(v)}" aria-pressed="${statusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
+  const q=norm($('#q').value),o=$('#fOwner').value;
+  const list=base.filter(r=>ownerMatch(r,o)&&(!statusF||(statusF==='late'?isLate(r):r.status===statusF))&&(!q||norm([r.company,r.contact,r.email,r.notes,r.owner,r.level,r.connection].join(' ')).includes(q))).sort(sorter($('#sort').value));
+  $('#empty').hidden=spon.length>0;
+  $('#rows').innerHTML=list.slice(0,limS).map(r=>`<tr data-id="${esc(r.id)}">
+    <td data-l="Company"><div><b>${esc(r.company)}</b><br><span class="tag${r.seg==='Win back'?' sand':r.seg==='Renew (2026)'?'':' line'}">${esc(r.seg||'New prospect')}</span>${r.level?`<span class="tag line">${esc(r.level)}</span>`:''}${playsToo(r)?'<span class="tag">Playing</span>':''}${r.lifetime?`<small class="hist">${money(r.lifetime)} lifetime · ${esc(histText(r.history))}</small>`:''}</div></td>
+    <td data-l="Contact"><div>${esc(r.contact||'—')}${r.connection?`<small>Connection: ${esc(r.connection)}</small>`:''}${r.email?`<small>${esc(r.email)}</small>`:''}${r.phone?`<small>${esc(r.phone)}</small>`:''}</div></td>
+    <td data-l="Board member">${ownerSel(r,'data-ow')}</td>
+    <td data-l="Status">${statusSel(r)}</td>
+    <td data-l="Amount" class="amt">${amountOf(r)?money(amountOf(r)):'—'}<small>${WON.has(r.status)?'committed':r.ask?'ask':''}${WON.has(r.status)?` · logo ${r.logo?'✓':'needed'}`:''}</small></td>
+    <td data-l="Follow up" class="${isLate(r)?'late':''}" style="white-space:nowrap">${esc(r.next||'—')}</td></tr>`).join('');
+  if(spon.length&&!list.length)$('#rows').innerHTML='<tr><td colspan="6" class="note">Nothing matches these filters.</td></tr>';
+  $('#moreS').hidden=list.length<=limS;$('#moreS').textContent=`Show ${Math.min(60,list.length-limS)} more of ${list.length-limS}`;
+  const tt=T();
+  $('#inv').innerHTML=PK.map(t=>{const s=tierSold(t.k),p=tierPend(t.k),n=t.n||0,left=n-s;return `<div class="nm">${esc(t.k)}<small>${money(t.p)}${t.f?` · ${t.f} foursome${t.f>1?'s':''}`:''}</small></div><div class="st${n&&left<0?' over':n&&left===0?' out':''}">${!n?`${s} sold`:left<0?`${s} of ${n}, oversold`:left===0?'Sold out':`${s} of ${n}`}</div><div class="meter">${n?`<i style="width:${100*Math.min(s,n)/n}%"></i><i class="p" style="width:${100*Math.min(p,Math.max(0,n-s))/n}%"></i>`:''}</div>`}).join('');
+  const all=PK.reduce((a,t)=>a+t.p*(t.n||0),0),demand=k=>spon.filter(r=>r.level===k&&r.seg!=='New prospect').length;
+  const tight=PK.filter(t=>t.n&&demand(t.k)>t.n).map(t=>`${t.k} (${demand(t.k)} past buyers for ${t.n})`);
+  $('#invTot').textContent=`Selling every package raises ${money(all)}.${conf.inventoryNote?' '+conf.inventoryNote:''}${tight.length?` More past buyers than slots: ${tight.join(', ')}.`:''}`;
+}
+
+function renderRaffle(){
+  const items=rows.filter(r=>!isSpon(r));
+  const cats=[...new Set(items.map(r=>r.cat).filter(Boolean))].sort();
+  const cc=$('#rCat').value;$('#rCat').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option${c===cc?' selected':''}>${esc(c)}</option>`).join('');
+  $('#catList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  const bnames=[...new Set([...BASKETS,...items.map(r=>r.basket).filter(Boolean).filter(b=>!LOTS.includes(b))])];
+  $('#basketList').innerHTML=[...bnames,...LOTS].map(b=>`<option value="${esc(b)}">`).join('');
+  const inB=b=>items.filter(r=>r.basket===b&&r.status!=='Declined');
+  const nMem=members.length,scr=members.filter(m=>m.scratch).length,bot=members.filter(m=>m.bottle).length;
+  const card=(b,auction)=>{const l=inB(b),won=l.filter(r=>WON.has(r.status)),v=won.reduce((a,r)=>a+(+r.value||0),0);
+    let extra='';if(b==='Lucky 7 basket')extra=`<span class="note">Board scratch-offs: ${scr} of ${nMem||'?'} (${money(scr*5)})</span>`;if(b==='Alcohol wheelbarrow')extra=`<span class="note">Board bottles: ${bot} of ${nMem||'?'} (about ${money(bot*20)}, target $750)</span>`;
+    return `<div class="basket${auction?' auction':''}"><span class="note">${auction?'Silent auction':'Raffle basket'}</span><h3>${esc(b)}</h3><span class="num">${money(v)}</span><span class="note">${won.length} secured${l.length-won.length?`, ${l.length-won.length} pending`:''}</span>${extra}${won.length?`<ul>${won.slice(0,5).map(r=>`<li>${esc(r.item||r.company)}</li>`).join('')}</ul>`:''}</div>`};
+  $('#baskets').innerHTML=bnames.map(b=>card(b,false)).join('')+LOTS.map(b=>card(b,true)).join('');
+  const counts={};items.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+  $('#rChips').innerHTML=[['','Any status',items.length],...STATUSES.map(s=>[s,s,counts[s]||0]),['__un','Unassigned',items.filter(r=>!r.owner).length]].map(([v,l,n])=>`<button type="button" class="chip" data-rs="${esc(v)}" aria-pressed="${rStatusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
+  const q=norm($('#rq').value),t=$('#rType').value,o=$('#rOwner').value;
+  const list=items.filter(r=>(!t||r.type===t)&&(!cc||r.cat===cc)&&ownerMatch(r,o)&&(!rStatusF||(rStatusF==='__un'?!r.owner:r.status===rStatusF))&&(!q||norm([r.company,r.item,r.basket,r.cat,r.contact,r.notes].join(' ')).includes(q))).sort((a,b)=>(a.seg==='Past raffle donor'?0:1)-(b.seg==='Past raffle donor'?0:1)||a.company.localeCompare(b.company));
+  $('#rrows').innerHTML=list.slice(0,limR).map(r=>`<tr data-id="${esc(r.id)}">
+    <td data-l="Donor"><div><b>${esc(r.company)}</b><br><span class="tag${r.type==='Silent auction'?' sand':' line'}">${esc(r.type)}</span>${r.cat?`<span class="tag line">${esc(r.cat)}</span>`:''}${r.basket?`<span class="tag">${esc(r.basket)}</span>`:''}</div></td>
+    <td data-l="Contact"><div>${esc(r.contact||'—')}${r.address?`<small>${esc(r.address)}</small>`:''}</div></td>
+    <td data-l="Board member">${ownerSel(r,'data-ow')}</td>
+    <td data-l="Status">${statusSel(r)}</td>
+    <td data-l="Item" class="amt">${r.value?money(r.value):'—'}<small>${esc(r.item||'')}</small></td>
+    <td data-l="Follow up" class="${isLate(r)?'late':''}" style="white-space:nowrap">${esc(r.next||'—')}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Nothing matches these filters.</td></tr>';
+  $('#moreR').hidden=list.length<=limR;$('#moreR').textContent=`Show ${Math.min(60,list.length-limR)} more of ${list.length-limR}`;
+}
+
+function renderTeams(){
+  const s=stats(),cap=conf.fieldCap||28;
+  const labs=Array.from({length:cap},(_,i)=>slotLab(i,cap)),at={};
+  teams.filter(t=>t.status!=='Declined'&&t.start).forEach(t=>{if(labs.includes(t.start)&&!at[t.start])at[t.start]=t});
+  const cls=t=>t.kind==='Sponsor foursome'?'s':teamWon(t)?'p':'q';
+  const asg=Object.values(at);let rem={s:Math.max(0,s.sf-asg.filter(t=>cls(t)==='s').length),p:Math.max(0,s.pf-asg.filter(t=>cls(t)==='p').length),q:Math.max(0,s.qf-asg.filter(t=>cls(t)==='q').length)};
+  $('#sheet').innerHTML=labs.map(l=>{const t=at[l];let c='';if(t)c=cls(t)+' set';else for(const k of ['s','p','q'])if(rem[k]>0){rem[k]--;c=k;break}return `<div class="slot ${c}" title="${t?esc(t.name):''}">${l}</div>`}).join('');
+  const over=s.sf+s.pf-cap;
+  $('#legend').innerHTML=`<span><i style="background:var(--fairm)"></i>${s.sf} sponsor foursomes</span><span><i style="background:var(--fair)"></i>${s.pf} paid teams</span><span><i style="background:repeating-linear-gradient(45deg,var(--fair2) 0 3px,var(--bg) 3px 6px)"></i>${s.qf} prospects</span><span><i></i>${Math.max(0,cap-s.sf-s.pf)} open spots</span><span><i style="outline:2px solid var(--ink);outline-offset:-2px"></i>starting hole assigned</span>${over>0?`<span class="late">Over capacity by ${over}</span>`:''}`;
+  const q=norm($('#tq').value),k=$('#tKind').value;
+  const list=teams.filter(t=>(!k||t.kind===k)&&(!q||norm([t.name,t.captain,t.p2,t.p3,t.p4,t.owner,t.email].join(' ')).includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  const ph=k==='Paid team'||q?[]:sponsorSlots().flatMap(x=>Array.from({length:Math.max(0,x.f-x.have)},()=>x.r));
+  $('#tempty').hidden=teams.length+ph.length>0;
+  const spon=id=>rows.find(r=>r.id===id);
+  const alsoSp=t=>t.sponsorId?spon(t.sponsorId):rows.find(r=>isSpon(r)&&norm(r.company)===norm(t.name));
+  $('#trows').innerHTML=list.map(t=>{const n=[t.captain,t.p2,t.p3,t.p4].filter(Boolean),sp=alsoSp(t);return `<tr data-id="${esc(t.id)}">
+    <td data-l="Team"><div><b>${esc(t.name)}</b><br><span class="tag">${t.kind==='Sponsor foursome'?'Sponsor foursome':'Paid team'}</span>${t.start?`<span class="tag">Starts ${esc(t.start)}</span>`:''}${sp&&t.kind!=='Sponsor foursome'?`<span class="tag sand">Also ${esc(sp.level||'sponsor')}</span>`:''}</div></td>
+    <td data-l="Captain"><div>${esc(t.captain||'—')}${t.email?`<small>${esc(t.email)}</small>`:''}${t.phone?`<small>${esc(t.phone)}</small>`:''}</div></td>
+    <td data-l="Players"><div>${n.length}/4${n.length<4?' <span class="tag need">roster</span>':''}<small>${esc([[t.p2,t.h2],[t.p3,t.h3],[t.p4,t.h4]].filter(x=>x[0]).map(([nm,h])=>h?`${nm} (${h})`:nm).join(', '))}</small></div></td>
+    <td data-l="Board member">${esc(t.owner||'Unassigned')}</td>
+    <td data-l="Status"><select data-ts="${esc(t.id)}" aria-label="Status">${TSTAT.map(x=>`<option${x===t.status?' selected':''}>${x}</option>`).join('')}</select></td>
+    <td data-l="Fee" class="amt">${paidTeam(t)?(t.fee?money(t.fee):'—'):'Included'}${tLate(t)?`<small class="late">follow up ${esc(t.next)}</small>`:''}</td></tr>`}).join('')+
+    ph.map(r=>`<tr class="ph" data-new="${esc(r.id)}"><td data-l="Team"><div>${esc(r.company)}<br><span class="tag need">${esc(r.level)} foursome, add roster</span></div></td><td data-l="Captain">—</td><td data-l="Players">0/4</td><td data-l="Board member">${esc(r.owner||'Unassigned')}</td><td data-l="Status">Included</td><td data-l="Fee" class="amt">Included</td></tr>`).join('');
+  const rost=teams.filter(t=>t.status!=='Declined'&&(teamWon(t)||t.kind==='Sponsor foursome')),full=rost.filter(t=>[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length===4).length;
+  $('#fieldSum').innerHTML=[['Field size',cap],['Sponsor foursomes owed',s.sf],['Paid teams committed',s.pf],['Open spots to sell',Math.max(0,cap-s.sf-s.pf)],['Full rosters entered',`${full} of ${s.sf+s.pf}`],['Team revenue committed',money(s.tC)],conf.teamPrice?['If every open spot sells',money(Math.max(0,cap-s.sf-s.pf)*conf.teamPrice)]:['Foursome price','not set']].map(([a,b])=>`<div class="nm">${esc(a)}</div><div class="st">${esc(b)}</div>`).join('');
+  const need=[...ph.map(r=>({id:null,nid:r.id,name:r.company,owner:r.owner,why:'no roster yet'})),...rost.filter(t=>[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length<4).map(t=>({id:t.id,name:t.name,owner:t.owner,why:`${[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length}/4 players`}))];
+  $('#need').innerHTML=need.length?need.slice(0,15).map(x=>`<li ${x.id?`data-id="${esc(x.id)}"`:`data-new="${esc(x.nid)}"`} style="cursor:pointer"><span class="r">!</span><span>${esc(x.name)}<small>${esc(x.owner||'Unassigned')}, ${esc(x.why)}</small></span><span></span></li>`).join(''):'<li class="note" style="display:block">Every committed team has four players.</li>';
+}
+
+function renderBoard(){
+  const by={};const add=(o,amt,won)=>{if(!o)return;const b=by[o]||(by[o]={n:0,won:0,amt:0});b.n++;if(won){b.won++;b.amt+=amt}};
+  rows.forEach(r=>add(r.owner,isSpon(r)?committedOf(r):0,WON.has(r.status)));
+  teams.filter(paidTeam).forEach(t=>add(t.owner,+t.fee||0,teamWon(t)));
+  const lb=Object.entries(by).sort((a,b)=>b[1].amt-a[1].amt||b[1].won-a[1].won||b[1].n-a[1].n);
+  $('#lb').innerHTML=lb.length?lb.map(([o,b],i)=>`<li><span class="r">${i+1}</span><span>${esc(o)}<small>${b.n} assigned, ${b.won} secured</small></span><span class="num">${money(b.amt)}</span></li>`).join(''):'<li class="note" style="display:block">Board members show up here once they own an ask.</li>';
+  $('#mempty').hidden=members.length>0;
+  $('#mrows').innerHTML=members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>{const b=by[m.name]||{n:0,amt:0};return `<tr data-mid="${esc(m.id)}"><td data-l="Member"><b>${esc(m.name)}</b>${m.role?`<small>${esc(m.role)}</small>`:''}</td><td data-l="Committees"><div class="cpick">${commNames().map(c=>`<label><input type="checkbox" data-mc="${esc(c)}" ${(m.committees||[]).includes(c)?'checked':''}>${esc(c.split(' ')[0])}${leadOf(c)===m.name?' (lead)':''}</label>`).join('')}</div></td><td data-l="Assigned" class="amt">${b.n}</td><td data-l="Secured" class="amt">${money(b.amt)}</td><td data-l="Scratch-offs" class="ck"><input type="checkbox" data-mk="scratch" ${m.scratch?'checked':''} aria-label="Scratch-offs given"></td><td data-l="Bottle" class="ck"><input type="checkbox" data-mk="bottle" ${m.bottle?'checked':''} aria-label="Bottle given"></td><td class="amt"><button type="button" data-mdel style="min-height:30px;padding:2px 8px">Remove</button></td></tr>`}).join('');
+  const late=[...rows.filter(isLate).map(r=>({id:r.id,t:'s',name:r.company,owner:r.owner,next:r.next})),...teams.filter(tLate).map(t=>({id:t.id,t:'t',name:t.name+' (team)',owner:t.owner,next:t.next}))].sort((a,b)=>a.next.localeCompare(b.next));
+  $('#late').innerHTML=late.length?late.slice(0,12).map(x=>`<li data-id="${esc(x.id)}" data-t="${x.t}" style="cursor:pointer"><span class="r">!</span><span>${esc(x.name)}<small>${esc(x.owner||'Unassigned')}, due ${esc(x.next)}</small></span><span></span></li>`).join(''):'<li class="note" style="display:block">All caught up.</li>';
+  const names=ownerNames();
+  for(const id of ['#fOwner','#rOwner','#kOwner']){const cur=$(id).value;$(id).innerHTML='<option value="">All board members</option><option value="__un"'+(cur==='__un'?' selected':'')+'>Unassigned</option>'+names.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('')}
+  $('#owners').innerHTML=names.map(o=>`<option value="${esc(o)}">`).join('');
+}
+
+
+/* committees and tasks */
+const commNames=()=>comm.list?.length?comm.list.map(c=>c.name):DEF_COMM;
+const leadOf=c=>(comm.list||[]).find(x=>x.name===c)?.lead||'';
+const inComm=c=>members.filter(m=>(m.committees||[]).includes(c)).map(m=>m.name);
+const kDone=t=>t.status==='Complete';
+const kLate=t=>t.due&&t.due<today&&!kDone(t);
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const shortDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
+function linked(tid){
+  const spon=rows.filter(isSpon),won=spon.filter(r=>WON.has(r.status)),items=rows.filter(r=>!isSpon(r)),s=stats();
+  const ren=spon.filter(r=>r.seg==='Renew (2026)'),pri=spon.filter(r=>r.seg==='Renew (2026)'||r.seg==='Win back');
+  const rost=teams.filter(t=>t.status!=='Declined'&&(teamWon(t)||t.kind==='Sponsor foursome')),full=rost.filter(t=>[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length===4).length;
+  const logos=`Logos received: ${won.filter(r=>r.logo).length} of ${won.length} committed sponsors.`;
+  return ({
+    'T-002':`Presenting or Reception sold: ${s.topN}.`,
+    'T-004':`2026 renewals: ${ren.filter(r=>r.status!=='Not started').length} of ${ren.length} contacted, ${s.renewWon} committed.`,
+    'T-005':`Renewal and win-back prospects with a board member: ${pri.filter(r=>r.owner).length} of ${pri.length}.`,
+    'T-007':`Sponsor asks in progress: ${spon.filter(r=>r.status==='Contacted'||r.status==='In conversation').length}. Overdue follow-ups: ${rows.filter(isLate).length}.`,
+    'T-008':`Sponsorship committed: ${money(s.sC)} of the ${money(conf.targets?.sponsor||0)} target.`,
+    'T-009':logos,'T-011':logos,'T-036':logos,
+    'T-013':`Auction lots secured: ${items.filter(r=>r.type==='Silent auction'&&WON.has(r.status)).length} of 3.`,
+    'T-014':`Baskets set up on the raffle tab: ${BASKETS.length}. Items secured: ${items.filter(r=>r.type==='Raffle item'&&WON.has(r.status)).length}.`,
+    'T-015':`Board scratch-offs in: ${members.filter(m=>m.scratch).length} of ${members.length}.`,
+    'T-016':`Raffle and in-kind donors: ${items.filter(r=>WON.has(r.status)).length} secured of ${items.length} on the list.`,
+    'T-017':`Done in this tracker: the raffle, auction and in-kind tab is the donation log (${items.length} records).`,
+    'T-023':`Raffle and auction items secured: ${items.filter(r=>WON.has(r.status)).length}.`,
+    'T-043':`Field cap here is ${conf.fieldCap||28} teams (${(conf.fieldCap||28)*4} players). Check it against the food plan.`,
+    'T-049':`Field cap ${conf.fieldCap||28} teams at ${conf.teamPrice?money(conf.teamPrice):'no price set'}. ${s.sf+s.pf} spots committed.`,
+    'T-050':`Past golfers and teams on the foursomes tab: ${teams.filter(t=>t.status==='Prospect').length} still prospects.`,
+    'T-056':`Full rosters entered: ${full} of ${rost.length} committed teams.`,
+    'T-058':`Full rosters entered: ${full} of ${rost.length}. Course roster CSV is on the foursomes tab.`
+  })[tid]||'';
+}
+function ownerOptions(c,cur){
+  const inC=c?inComm(c):[],rest=ownerNames().filter(n=>!inC.includes(n));
+  const o=n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`;
+  return '<option value="">Unassigned</option>'+(inC.length?`<optgroup label="${esc(c)}">${inC.map(o).join('')}</optgroup><optgroup label="Everyone else">${rest.map(o).join('')}</optgroup>`:rest.map(o).join(''))+(cur&&!ownerNames().includes(cur)?o(cur):'');
+}
+function renderTasks(){
+  const cn=commNames();
+  $('#comms').innerHTML=cn.map(c=>{const l=tasks.filter(t=>t.committee===c),d=l.filter(kDone).length,late=l.filter(kLate).length,lead=leadOf(c),ppl=inComm(c);
+    return `<button type="button" class="comm" data-cm="${esc(c)}" aria-pressed="${commF===c}"><h3>${esc(c)}</h3><span class="ppl">${ppl.length?ppl.map(n=>esc(n)+(n===lead?' (lead)':'')).join(', '):'No members yet'}</span>${bar(d,l.length)}<span class="cnt"><span><b>${d}</b>/${l.length} done</span>${late?`<span class="late">${late} overdue</span>`:''}</span></button>`}).join('');
+  const base=tasks.filter(t=>!commF||t.committee===commF);
+  const soonL=base.filter(t=>!kDone(t)&&t.due&&t.due>=today&&t.due<=addDays(today,14));
+  $('#kpis').innerHTML=[[base.length,'tasks'+(commF?' in '+commF:'')],[base.filter(kDone).length,'complete'],[base.filter(t=>t.status==='In Progress').length,'in progress'],[base.filter(t=>t.status==='Waiting').length,'waiting'],[base.filter(kLate).length,'overdue',1],[base.filter(t=>!t.owner&&!kDone(t)).length,'no owner',1]].map(([n,l,b])=>`<div class="${b&&n?'bad':''}"><span class="num">${n}</span><span>${esc(l)}</span></div>`).join('');
+  const cnt={};base.forEach(t=>cnt[t.status]=(cnt[t.status]||0)+1);
+  $('#kChips').innerHTML=[['','Open',base.filter(t=>!kDone(t)).length],['__all','All',base.length],...KSTAT.map(s=>[s,s,cnt[s]||0]),['late','Overdue',base.filter(kLate).length],['__un','No owner',base.filter(t=>!t.owner&&!kDone(t)).length]].map(([v,l,n])=>`<button type="button" class="chip" data-ks="${esc(v)}" aria-pressed="${kStatusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
+  const q=norm($('#kq').value),o=$('#kOwner').value,pr={High:0,Medium:1,Low:2};
+  const so={due:(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.tid.localeCompare(b.tid),id:(a,b)=>a.tid.localeCompare(b.tid),pri:(a,b)=>(pr[a.priority]??3)-(pr[b.priority]??3)||(a.due||'9999').localeCompare(b.due||'9999')}[$('#kSort').value];
+  const list=base.filter(t=>ownerMatch(t,o)&&(kStatusF==='__all'||(kStatusF===''?!kDone(t):kStatusF==='late'?kLate(t):kStatusF==='__un'?!t.owner&&!kDone(t):t.status===kStatusF))&&(!q||norm([t.tid,t.title,t.stream,t.notes,t.deps,t.owner].join(' ')).includes(q))).sort(so);
+  $('#krows').innerHTML=list.map(t=>{const lk=linked(t.tid);return `<tr data-k="${esc(t.id)}" class="${kDone(t)?'done':''}">
+    <td data-l="Task"><div><b>${esc(t.title)}</b><small>${esc(t.tid)} · ${esc(t.stream||'')} · <span class="pr-${esc(t.priority)}">${esc(t.priority||'')}</span>${t.deps?` · after: ${esc(t.deps)}`:''}</small>${lk?`<span class="linked">From the tracker: ${esc(lk)}</span>`:''}</div></td>
+    <td data-l="Committee"><div>${esc(t.committee||'—')}</div></td>
+    <td data-l="Owner"><select data-ko="${esc(t.id)}" class="${t.owner?'':'un'}" aria-label="Owner">${ownerOptions(t.committee,t.owner)}</select></td>
+    <td data-l="Status"><select data-kst="${esc(t.id)}" aria-label="Status">${KSTAT.map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td data-l="Due" class="${kLate(t)?'late':''}" style="white-space:nowrap">${shortDate(t.due)}</td></tr>`}).join('')||`<tr><td colspan="5" class="note">${tasks.length?'Nothing matches these filters.':'No tasks yet.'}</td></tr>`;
+  const ms=miles.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  $('#ms').innerHTML=ms.map(m=>`<li class="${m.date<today?'past':''}"><span class="r">${shortDate(m.date)}</span><span>${esc(m.title)}<small>${esc(m.lead)}</small></span><input type="checkbox" data-mid2="${esc(m.id)}" ${m.done?'checked':''} aria-label="Milestone done"></li>`).join('')||'<li class="note" style="display:block">No milestones yet.</li>';
+  const soonAll=tasks.filter(t=>!kDone(t)&&t.due&&t.due<=addDays(today,14)&&(!commF||t.committee===commF)).sort((a,b)=>a.due.localeCompare(b.due));
+  $('#soon').innerHTML=soonAll.length?soonAll.slice(0,12).map(t=>`<li data-k="${esc(t.id)}" style="cursor:pointer"><span class="r ${kLate(t)?'late':''}">${kLate(t)?'!':'·'}</span><span>${esc(t.title)}<small>${esc(t.owner||'No owner')}, ${esc(t.committee)}</small></span><span class="r ${kLate(t)?'late':''}">${shortDate(t.due)}</span></li>`).join(''):'<li class="note" style="display:block">Nothing due in the next two weeks.</li>';
+}
+$('#comms').addEventListener('click',e=>{const b=e.target.closest('.comm');if(!b)return;commF=commF===b.dataset.cm?'':b.dataset.cm;render()});
+$('#kChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;kStatusF=b.dataset.ks;render()});
+['#kq','#kOwner','#kSort'].forEach(x=>$(x).addEventListener('input',render));
+$('#krows').addEventListener('change',async e=>{if(!kcol)return;const id=e.target.dataset.kst||e.target.dataset.ko;if(!id)return;const d=e.target.dataset.kst?{status:e.target.value}:{owner:e.target.value};d.updatedAt=Date.now();try{await kcol.doc(id).update(d)}catch(x){showBanner(failMsg)}});
+for(const el of ['#krows','#soon'])$(el).addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('[data-k]');if(tr)openTask(tasks.find(t=>t.id===tr.dataset.k))});
+$('#ms').addEventListener('change',async e=>{const id=e.target.dataset.mid2;if(!id||!mscol)return;try{await mscol.doc(id).update({done:e.target.checked})}catch(x){showBanner(failMsg)}});
+const KF=['title','committee','stream','owner','status','start','due','priority','deps','notes'];
+const kdlg=$('#kdlg');
+function openTask(t){
+  kEditing=t||null;kDelArmed=false;$('#kdel').textContent='Delete';
+  const c=t?.committee||commF||'';
+  $('#k_committee').innerHTML='<option value="">No committee</option>'+commNames().map(n=>`<option${n===c?' selected':''}>${esc(n)}</option>`).join('');
+  $('#k_owner').innerHTML=ownerOptions(c,t?.owner||'');
+  KF.forEach(k=>{if(k!=='committee'&&k!=='owner')$('#k_'+k).value=t?(t[k]??''):''});
+  if(!t){$('#k_status').value='Not Started';$('#k_priority').value='Medium'}
+  $('#kTitle').textContent=t?`Edit ${t.tid}`:'Add task';
+  const lk=t&&linked(t.tid);$('#kLink').hidden=!lk;if(lk)$('#kLink').textContent='From the tracker: '+lk;
+  $('#kdel').hidden=!t;$('#kerr').hidden=true;kdlg.showModal();
+}
+$('#k_committee').addEventListener('change',()=>{$('#k_owner').innerHTML=ownerOptions($('#k_committee').value,$('#k_owner').value)});
+$('#addTask').addEventListener('click',()=>openTask());
+$('#kfrm').addEventListener('submit',async e=>{e.preventDefault();if(!kcol){$('#kerr').textContent='Shared storage is not connected, so this cannot be saved.';$('#kerr').hidden=false;return}
+  const d={updatedAt:Date.now()};KF.forEach(k=>d[k]=String($('#k_'+k).value).trim());if(!d.title)return;
+  $('#ksave').disabled=true;
+  try{if(kEditing){const {id,...prev}=kEditing;await kcol.doc(id).set({...prev,...d})}else{const n=Math.max(0,...tasks.map(t=>+String(t.tid).replace(/\D/g,'')||0))+1;d.tid='T-'+String(n).padStart(3,'0');d.createdAt=Date.now();await kcol.doc(d.tid).set(d)}kdlg.close()}
+  catch(x){$('#kerr').textContent='Save failed. Check your connection, or ask an admin to confirm your access.';$('#kerr').hidden=false}
+  $('#ksave').disabled=false});
+$('#kdel').addEventListener('click',async()=>{if(!kDelArmed){kDelArmed=true;$('#kdel').textContent='Click again to delete';return}try{await kcol.doc(kEditing.id).delete();kdlg.close()}catch(x){$('#kerr').textContent='Delete failed.';$('#kerr').hidden=false}});
+
+function render(){draw();renderPlan();renderBoard();renderSponsors();renderRaffle();renderTeams();renderTasks()}
+
+function setTab(t){if(!['sponsors','raffle','foursomes','tasks','board'].includes(t))t='sponsors';curTab=t;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab;setTab(b.dataset.tab)}));
+addEventListener('hashchange',()=>setTab(location.hash.slice(1)));setTab(location.hash.slice(1));
+
+$('#segChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;segF=b.dataset.seg;limS=60;render()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;statusF=b.dataset.s;limS=60;render()});
+$('#rChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;rStatusF=b.dataset.rs;limR=60;render()});
+$('#moreS').addEventListener('click',()=>{limS+=60;render()});
+$('#moreR').addEventListener('click',()=>{limR+=60;render()});
+['#q','#fOwner','#sort','#tq','#tKind','#rq','#rType','#rCat','#rOwner'].forEach(s=>$(s).addEventListener('input',()=>{limS=limR=60;render()}));
+const failMsg='Could not save that change. Check your connection, or ask an admin to confirm your access.';
+for(const tb of ['#rows','#rrows']){
+  $(tb).addEventListener('change',async e=>{if(!col)return;const st=e.target.dataset.st,ow=e.target.dataset.ow;
+    try{if(st){const r=rows.find(x=>x.id===st),d={status:e.target.value,updatedAt:Date.now()};if(WON.has(d.status)&&!r.committed&&r.ask&&isSpon(r))d.committed=r.ask;await col.doc(st).update(d)}
+        else if(ow){await col.doc(ow).update({owner:e.target.value,updatedAt:Date.now()})}}catch(err){showBanner(failMsg)}});
+  $(tb).addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('tr[data-id]');if(tr)openForm(rows.find(r=>r.id===tr.dataset.id))});
+}
+$('#trows').addEventListener('change',async e=>{const id=e.target.dataset.ts;if(!id||!tcol)return;try{await tcol.doc(id).update({status:e.target.value,updatedAt:Date.now()})}catch(err){showBanner(failMsg)}});
+$('#trows').addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('tr');if(!tr)return;if(tr.dataset.new)openTeam(null,tr.dataset.new);else if(tr.dataset.id)openTeam(teams.find(t=>t.id===tr.dataset.id))});
+$('#need').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.new)openTeam(null,li.dataset.new);else if(li.dataset.id)openTeam(teams.find(t=>t.id===li.dataset.id))});
+$('#late').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;if(li.dataset.t==='t')openTeam(teams.find(t=>t.id===li.dataset.id));else openForm(rows.find(r=>r.id===li.dataset.id))});
+document.querySelectorAll('.cancel').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+/* board members */
+$('#mfrm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#mName').value.trim();if(!n||!mcol)return;if(members.some(m=>norm(m.name)===norm(n))){showBanner(n+' is already on the roster.');return}try{await mcol.add({name:n,scratch:false,bottle:false,createdAt:Date.now()});$('#mName').value=''}catch(x){showBanner(failMsg)}});
+$('#mrows').addEventListener('change',async e=>{const c=e.target.dataset.mc;if(c){const m=members.find(x=>x.id===e.target.closest('tr').dataset.mid);const set=new Set(m.committees||[]);e.target.checked?set.add(c):set.delete(c);try{await mcol.doc(m.id).update({committees:[...set]})}catch(x){showBanner(failMsg)}return}const k=e.target.dataset.mk,tr=e.target.closest('tr');if(!k||!tr||!mcol)return;try{await mcol.doc(tr.dataset.mid).update({[k]:e.target.checked})}catch(x){showBanner(failMsg)}});
+$('#mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-mdel]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirm';return}try{await mcol.doc(b.closest('tr').dataset.mid).delete()}catch(x){showBanner(failMsg)}});
+
+/* record form */
+const F=['company','contact','ctitle','email','phone','address','owner','connection','seg','status','level','ask','committed','item','basket','value','cat','last','next','notes'];
+const dlg=$('#dlg');
+const typeNow=()=>document.querySelector('input[name=type]:checked').value;
+function setType(t){const sp=t==='Sponsorship';document.querySelectorAll('.spon').forEach(e=>e.hidden=!sp);document.querySelectorAll('.raf').forEach(e=>e.hidden=sp)}
+document.querySelectorAll('input[name=type]').forEach(i=>i.addEventListener('change',()=>setType(i.value)));
+function levelOptions(cur){
+  const tt=T();
+  $('#level').innerHTML='<option value="">Not chosen yet</option>'+PK.map(t=>{const own=editing&&editing.level===t.k&&WON.has(editing.status)?1:0,left=t.n?t.n-tierSold(t.k)+own:null;return `<option value="${esc(t.k)}">${esc(t.k)}${t.p?` · ${money(t.p)}`:''}${t.f?` · ${t.f} foursome${t.f>1?'s':''}`:''}${left===null?'':left<=0?' · SOLD OUT':` · ${left} left`}</option>`}).join('')+(cur&&!tt[cur]?`<option value="${esc(cur)}">${esc(cur)} (old package)</option>`:'');
+  $('#level').value=cur||'';
+}
+function levelNote(){
+  const t=T()[$('#level').value],n=$('#lvlNote');
+  if(!t||!t.n){n.textContent='';return}
+  const own=editing&&editing.level===t.k&&WON.has(editing.status)?1:0,left=t.n-tierSold(t.k)+own;
+  n.className=left<=0?'warn':'hint';
+  n.textContent=left<=0?`All ${t.n} ${t.k} packages are already committed. Check with the chair before selling another.`:`${left} of ${t.n} still available${t.f?`. Includes ${t.f} foursome${t.f>1?'s':''}, which shows on the Foursomes tab once committed.`:'.'}`;
+}
+let prevPrice=null;
+$('#level').addEventListener('change',()=>{const t=T()[$('#level').value];const a=$('#ask');if(t&&t.p&&(a.value===''||+a.value===prevPrice))a.value=t.p;prevPrice=t?.p??null;levelNote()});
+function openForm(r,typeDefault){
+  editing=r||null;delArmed=false;$('#delBtn').textContent='Delete';
+  const t=r?.type||typeDefault||'Sponsorship';
+  $('#dlgTitle').textContent=r?'Edit '+r.company:(t==='Sponsorship'?'Add sponsor':'Add donor');
+  levelOptions(r?.level||'');
+  F.forEach(k=>{if(k!=='level')$('#'+k).value=r?(r[k]??''):''});
+  $('#logo').checked=!!r?.logo;$('#thanks').checked=$('#thanksR').checked=!!r?.thanks;
+  if(!r){$('#status').value='Not started';$('#seg').value='New prospect';try{$('#owner').value=localStorage.getItem('sotOwner')||''}catch(e){}}
+  prevPrice=T()[r?.level]?.p??null;
+  document.querySelector(`input[name=type][value="${t}"]`).checked=true;setType(t);
+  const hb=$('#histBox');hb.hidden=!(r&&(r.lifetime||histText(r.history)));if(!hb.hidden)hb.textContent=`Giving history: ${histText(r.history)||'none'}. Lifetime ${money(r.lifetime)}.`;
+  $('#delBtn').hidden=!r;$('#err').hidden=true;checkDupe();levelNote();
+  dlg.showModal();
+}
+function checkDupe(){
+  const n=norm($('#company').value),d=$('#dupe');
+  const hit=n.length>2&&rows.find(r=>r.id!==editing?.id&&(norm(r.company)===n||norm(r.company).startsWith(n)||n.startsWith(norm(r.company))));
+  d.hidden=!hit;if(hit)d.textContent=`Heads up: ${hit.company} is already on the list (${hit.type}, ${hit.owner||'unassigned'}, ${hit.status}). Open that record instead of adding a second one.`;
+}
+$('#company').addEventListener('input',checkDupe);
+$('#addBtn').addEventListener('click',()=>openForm(null,'Sponsorship'));
+$('#addR').addEventListener('click',()=>openForm(null,'Raffle item'));
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!col){$('#err').textContent='Shared storage is not connected, so this cannot be saved.';$('#err').hidden=false;return}
+  const d={type:typeNow(),updatedAt:Date.now()};
+  F.forEach(k=>{const v=String($('#'+k).value).trim();d[k]=['ask','committed','value'].includes(k)?(v===''?null:+v):v});
+  d.logo=$('#logo').checked;d.thanks=d.type==='Sponsorship'?$('#thanks').checked:$('#thanksR').checked;
+  if(!d.company)return;
+  if(WON.has(d.status)&&d.committed==null&&d.ask&&d.type==='Sponsorship')d.committed=d.ask;
+  if(d.owner)try{localStorage.setItem('sotOwner',d.owner)}catch(x){}
+  $('#save').disabled=true;
+  try{if(editing){const {id,...prev}=editing;await col.doc(id).set({...prev,...d,createdAt:prev.createdAt||Date.now()})}else{d.createdAt=Date.now();await col.add(d)}dlg.close()}
+  catch(x){$('#err').textContent='Save failed. Check your connection, or ask an admin to confirm your access.';$('#err').hidden=false}
+  $('#save').disabled=false;
+});
+$('#delBtn').addEventListener('click',async()=>{
+  if(!delArmed){delArmed=true;$('#delBtn').textContent='Click again to delete';return}
+  try{await col.doc(editing.id).delete();dlg.close()}catch(x){$('#err').textContent='Delete failed.';$('#err').hidden=false}
+});
+
+/* packages */
+const pdlg=$('#pdlg');
+const pkRow=t=>`<div class="pkrow"><input value="${esc(t.k)}" aria-label="Package name"><input type="number" min="0" step="50" value="${t.p}" aria-label="Price"><input type="number" min="0" value="${t.n}" aria-label="Quantity"><input type="number" min="0" max="4" value="${t.f}" aria-label="Foursomes included"><button type="button" data-rm aria-label="Remove">✕</button></div>`;
+$('#editPk').addEventListener('click',()=>{$('#pkRows').innerHTML=PK.map(pkRow).join('');$('#perr').hidden=true;pdlg.showModal()});
+$('#pkAdd').addEventListener('click',()=>$('#pkRows').insertAdjacentHTML('beforeend',pkRow({k:'',p:0,n:1,f:0})));
+$('#pkRows').addEventListener('click',e=>{if(e.target.closest('[data-rm]'))e.target.closest('.pkrow').remove()});
+$('#pfrm').addEventListener('submit',async e=>{e.preventDefault();
+  const list=[...document.querySelectorAll('#pkRows .pkrow')].map(r=>{const i=r.querySelectorAll('input');return {k:i[0].value.trim(),p:+i[1].value||0,n:+i[2].value||0,f:+i[3].value||0}}).filter(t=>t.k);
+  if(!pkdoc){$('#perr').textContent='Shared storage is not connected.';$('#perr').hidden=false;return}
+  try{await pkdoc.set({list});pdlg.close()}catch(x){$('#perr').textContent=failMsg;$('#perr').hidden=false}});
+
+/* team form */
+const TF=['name','owner','captain','email','phone','status','p2','p3','p4','fee','next','notes','start','h1','h2','h3','h4'];
+const tdlg=$('#tdlg');
+const kindNow=()=>document.querySelector('input[name=kind]:checked').value;
+function setKind(k){$('.tsp').hidden=k!=='Sponsor foursome';$('.tpaid').hidden=k==='Sponsor foursome'}
+document.querySelectorAll('input[name=kind]').forEach(i=>i.addEventListener('change',()=>{setKind(i.value);if(i.value==='Paid team'&&!$('#t_fee').value&&conf.teamPrice)$('#t_fee').value=conf.teamPrice}));
+$('#t_sponsor').addEventListener('change',()=>{const r=rows.find(x=>x.id===$('#t_sponsor').value);if(r){if(!$('#t_name').value)$('#t_name').value=r.company;if(!$('#t_owner').value)$('#t_owner').value=r.owner||'';if(!$('#t_captain').value)$('#t_captain').value=r.contact||'';if(!$('#t_email').value)$('#t_email').value=r.email||''}});
+function alsoCheck(){const n=norm($('#t_name').value),el=$('#tAlso');const sp=n.length>2&&kindNow()==='Paid team'&&rows.find(r=>isSpon(r)&&norm(r.company)===n);el.hidden=!sp;if(sp)el.textContent=`${sp.company} is also on the sponsor list (${sp.status}, ${sp.owner||'unassigned'}).`}
+$('#t_name').addEventListener('input',alsoCheck);
+function startOptions(t){const cap=conf.fieldCap||28;$('#t_start').innerHTML='<option value="">Not assigned yet</option>'+Array.from({length:cap},(_,i)=>{const l=slotLab(i,cap),o=teams.find(x=>x.start===l&&x.status!=='Declined'&&x.id!==t?.id);return `<option value="${l}">${l}${o?' · taken by '+esc(o.name):''}</option>`}).join('')}
+function startCheck(){const v=$('#t_start').value,o=v&&teams.find(x=>x.start===v&&x.status!=='Declined'&&x.id!==tEditing?.id),w=$('#startWarn');w.hidden=!o;if(o)w.textContent=`${o.name} already starts on ${v}.`}
+$('#t_start').addEventListener('change',startCheck);
+function openTeam(t,sponsorId){
+  tEditing=t||null;tDelArmed=false;$('#tdel').textContent='Delete';
+  const sp=sponsorSlots();
+  $('#t_sponsor').innerHTML='<option value="">Choose the sponsor</option>'+sp.map(x=>`<option value="${esc(x.r.id)}">${esc(x.r.company)} · ${esc(x.r.level)} (${x.have}/${x.f} rostered)</option>`).join('')+(t?.sponsorId&&!sp.some(x=>x.r.id===t.sponsorId)?`<option value="${esc(t.sponsorId)}">${esc(rows.find(r=>r.id===t.sponsorId)?.company||'Former sponsor')}</option>`:'');
+  startOptions(t);
+  TF.forEach(k=>$('#t_'+k).value=t?(t[k]??''):'');
+  $('#tTitle').textContent=t?'Edit '+t.name:'Add foursome';
+  const kind=t?.kind||(sponsorId?'Sponsor foursome':'Paid team');
+  document.querySelector(`input[name=kind][value="${kind}"]`).checked=true;setKind(kind);
+  if(!t){$('#t_status').value=sponsorId?'Committed':'Prospect';try{$('#t_owner').value=localStorage.getItem('sotOwner')||''}catch(e){}if(kind==='Paid team'&&conf.teamPrice)$('#t_fee').value=conf.teamPrice}
+  $('#t_sponsor').value=t?.sponsorId||sponsorId||'';
+  if(sponsorId)$('#t_sponsor').dispatchEvent(new Event('change'));
+  $('#tdel').hidden=!t;$('#terr').hidden=true;alsoCheck();startCheck();
+  tdlg.showModal();
+}
+$('#addTeam').addEventListener('click',()=>openTeam());
+$('#tfrm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!tcol){$('#terr').textContent='Shared storage is not connected, so this cannot be saved.';$('#terr').hidden=false;return}
+  const d={kind:kindNow(),updatedAt:Date.now()};
+  TF.forEach(k=>{const v=String($('#t_'+k).value).trim();d[k]=k==='fee'?(v===''?null:+v):v});
+  d.sponsorId=d.kind==='Sponsor foursome'?$('#t_sponsor').value:'';
+  if(d.kind==='Sponsor foursome'){d.fee=null;if(!d.sponsorId){$('#terr').textContent='Pick which sponsor this foursome comes with.';$('#terr').hidden=false;return}}
+  if(!d.name)return;
+  if(d.owner)try{localStorage.setItem('sotOwner',d.owner)}catch(x){}
+  $('#tsave').disabled=true;
+  try{if(tEditing)await tcol.doc(tEditing.id).set({...d,createdAt:tEditing.createdAt||Date.now()});else{d.createdAt=Date.now();await tcol.add(d)}tdlg.close()}
+  catch(x){$('#terr').textContent='Save failed. Check your connection, or ask an admin to confirm your access.';$('#terr').hidden=false}
+  $('#tsave').disabled=false;
+});
+$('#tdel').addEventListener('click',async()=>{
+  if(!tDelArmed){tDelArmed=true;$('#tdel').textContent='Click again to delete';return}
+  try{await tcol.doc(tEditing.id).delete();tdlg.close()}catch(x){$('#terr').textContent='Delete failed.';$('#terr').hidden=false}
+});
+
+/* settings */
+async function saveConf(){render();try{await cfg?.set({...conf})}catch(x){showBanner(failMsg)}}
+$('#goalIn').addEventListener('change',()=>{conf.goal=+$('#goalIn').value||0;saveConf()});
+$('#teamPrice').addEventListener('change',()=>{const v=$('#teamPrice').value;conf.teamPrice=v===''?null:+v;saveConf()});
+$('#fieldCap').addEventListener('change',()=>{conf.fieldCap=Math.max(1,+$('#fieldCap').value||28);saveConf()});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.csv');if(!b)return;
+  const dl=await window.backend?.use?.('downloads');
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const save=async(name,data)=>{if(!dl){showBanner('Export is not available in this view.');return}try{await dl.save({filename:name,data})}catch(x){if(x?.code!=='declined')showBanner('Export did not complete.')}};
+  if(b.dataset.c==='r'){
+    const ord=l=>{const m=/^(\d+)([AB]?)$/.exec(l||'');return m?(+m[1])*2+(m[2]==='B'?1:0):999};
+    const list=teams.filter(teamWon).sort((a,b)=>ord(a.start)-ord(b.start)||a.name.localeCompare(b.name));
+    const out=[['Starting hole','Team','Player #','Name','Handicap','Captain','Email','Phone','Sponsor'].join(',')];
+    list.forEach(t=>{const sp=rows.find(r=>r.id===t.sponsorId)?.company||'';[[t.captain,t.h1],[t.p2,t.h2],[t.p3,t.h3],[t.p4,t.h4]].forEach(([n,h],i)=>out.push([t.start||'TBD',t.name,i+1,n||'TBD',h,i===0?'Yes':'',i===0?t.email:'',i===0?t.phone:'',sp].map(q).join(',')))});
+    return save('course-roster.csv',out.join('\n'));
+  }
+  if(b.dataset.c==='t'){const head=['name','kind','sponsor','owner','status','fee','start','captain','h1','email','phone','p2','h2','p3','h3','p4','h4','next','notes'];
+    return save('golf-foursomes.csv',[head.join(','),...teams.map(t=>({...t,sponsor:rows.find(r=>r.id===t.sponsorId)?.company||''})).map(r=>head.map(k=>q(r[k])).join(','))].join('\n'))}
+  if(b.dataset.c==='k'){const head=['tid','committee','stream','title','owner','start','due','status','priority','deps','notes'];
+    return save('golf-tasks.csv',[head.join(','),...tasks.slice().sort((a,b)=>a.tid.localeCompare(b.tid)).map(r=>head.map(k=>q(r[k])).join(','))].join('\n'))}
+  const spon=b.dataset.c==='s';
+  const head=spon?['company','seg','level','ask','committed','status','owner','contact','email','phone','address','connection','lifetime','history','logo','thanks','last','next','notes']:['company','type','cat','basket','item','value','status','owner','contact','email','phone','address','last','next','notes'];
+  const src=rows.filter(r=>spon?isSpon(r):!isSpon(r)).map(r=>({...r,history:histText(r.history)}));
+  return save(spon?'golf-sponsors.csv':'golf-raffle-inkind.csv',[head.join(','),...src.map(r=>head.map(k=>q(r[k])).join(','))].join('\n'));
+});
+
+function showBanner(t){const b=$('#banner');b.textContent=t;b.hidden=false}
+
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!col)showBanner('Still connecting to the shared list. Check your connection and reload.')},10000);
+  const db=await window.backend?.use?.('db');
+  if(!db){clearTimeout(timer);showBanner('Shared list unavailable. Reload and sign in again.');return}
+  col=db.collection('prospects');tcol=db.collection('teams');mcol=db.collection('members');cfg=db.doc('config/main');pkdoc=db.doc('config/packages');kcol=db.collection('tasks');mscol=db.collection('milestones');cdoc=db.doc('config/committees');
+  const onErr=err=>{clearTimeout(timer);showBanner('Could not load the shared list ('+(err?.code||'error')+').')};
+  cfg.onSnapshot(s=>{const d=s.exists?s.data()||{}:{};conf={...structuredClone(DEF_CONF),...d,targets:{...DEF_CONF.targets,...(d.targets||{})},actual:{...DEF_CONF.actual,...(d.actual||{})}};$('#goalIn').value=conf.goal;$('#teamPrice').value=conf.teamPrice??'';$('#fieldCap').value=conf.fieldCap;render()},()=>{});
+  pkdoc.onSnapshot(s=>{const l=s.exists?s.data()?.list:null;PK=Array.isArray(l)&&l.length?l:DEF_PK.slice();render()},()=>{});
+  col.onSnapshot(snap=>{clearTimeout(timer);$('#banner').hidden=true;rows=snap.docs.map(d=>({status:'Not started',...d.data(),id:d.id})).filter(r=>r.company);render()},onErr);
+  tcol.onSnapshot(snap=>{teams=snap.docs.map(d=>({status:'Prospect',kind:'Paid team',...d.data(),id:d.id})).filter(t=>t.name);render()},onErr);
+  kcol.onSnapshot(snap=>{tasks=snap.docs.map(d=>({status:'Not Started',...d.data(),id:d.id,tid:d.data().tid||d.id})).filter(t=>t.title);render()},onErr);
+  mscol.onSnapshot(snap=>{miles=snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.title&&m.date);render()},()=>{});
+  cdoc.onSnapshot(s=>{comm=s.exists?{list:[],...s.data()}:{list:[]};render()},()=>{});
+  mcol.onSnapshot(snap=>{members=snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.name);render()},onErr);
+})();
+}
+</script>
+</body>
+</html>

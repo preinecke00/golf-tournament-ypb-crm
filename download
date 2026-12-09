@@ -1,0 +1,6 @@
+# Never commit real donor data. Backups belong in the board's shared drive, not this repo.
+*backup*.json
+*.csv
+*.xlsx
+.DS_Store
+node_modules/
