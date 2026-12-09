@@ -105,11 +105,11 @@ select.un{border-style:dashed;color:var(--flag)}
 .meter i{display:block;height:100%;background:var(--fair)}
 .meter i.p{background:var(--fairm);opacity:.6}
 .note{font-size:13px;color:var(--mute)}
-.banner{background:var(--sand);color:#3a3216;padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.banner{background:var(--sand);color:var(--ink);padding:10px 14px;border-radius:8px;margin-bottom:12px}
 .baskets{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:18px}
 .basket{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px;align-content:start}
-.basket.auction{background:var(--sand);border-color:var(--sand);color:#3a3216}
-.basket.auction .note{color:#5b5230}
+.basket.auction{background:var(--sand);border-color:var(--sand);color:var(--ink)}
+.basket.auction .note{color:var(--mute)}
 .basket .num{font-size:24px}
 .basket ul{margin:0;padding-left:16px;font-size:13px}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:6px 0 10px}
@@ -168,7 +168,7 @@ tr.done td{opacity:.55}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.pkrow{grid-template-columns:minmax(0,1fr) 80px 50px 60px 36px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}.stack td>div{text-align:right}}
 .userbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:10px;min-height:34px}
 .userbar button{min-height:32px;padding:4px 10px;font:500 13px Inter,sans-serif}
-.userbar .pill{background:var(--sand);color:#3a3216;border-radius:99px;padding:3px 10px;font-weight:600}
+.userbar .pill{background:var(--sand);color:var(--ink);border-radius:99px;padding:3px 10px;font-weight:600}
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}
 #gate .box{max-width:420px;display:grid;gap:14px;text-align:center}
 #gate h1{font-size:40px}
