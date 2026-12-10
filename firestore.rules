@@ -2,7 +2,8 @@ rules_version = '2';
 
 // Access model: a person can read or write tracker data only when signed in with a
 // verified Google account whose email has a document in /allow. Admins (allow/{email}.admin == true)
-// can also manage the allow list. Everything else is denied.
+// can also manage the allow list. The activity log is append-only: members can add entries
+// stamped with their own email and the server's clock, and nobody can edit or delete them.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -22,6 +23,14 @@ service cloud.firestore {
     match /allow/{userEmail} {
       allow read: if signedIn() && (userEmail == email() || isAdmin());
       allow write: if isAdmin();
+    }
+
+    match /activity/{entryId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.by == email()
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
 
     match /{collection}/{docId} {

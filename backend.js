@@ -1,7 +1,8 @@
 // Data and sign-in layer for the tracker.
-// The page talks to one small interface (window.backend.use('db' | 'downloads')).
+// The page talks to one small interface: window.backend.use('db' | 'downloads' | 'activity').
 // Live mode: Firebase Auth (Google) + Firestore, gated by an email allowlist in Firestore rules.
 // Demo mode (?demo): the same interface over an in-memory store seeded with sample data.
+// Every write goes through one function that saves the change and an activity-log entry together.
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDDcG3e6bgyv1dgTpJo7aXC_IvGuMFvokc",
@@ -13,6 +14,7 @@ export const firebaseConfig = {
 };
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
 const COLLECTIONS = ['prospects', 'teams', 'members', 'tasks', 'milestones', 'config'];
+const ACTIVITY_LIMIT = 500;
 const DEMO = new URLSearchParams(location.search).has('demo');
 
 const $ = s => document.querySelector(s);
@@ -30,9 +32,90 @@ const downloads = {
   }
 };
 
-let resolveDb;
+let resolveDb, resolveActivity;
 const dbReady = new Promise(r => (resolveDb = r));
-window.backend = { use: async name => (name === 'db' ? dbReady : name === 'downloads' ? downloads : null) };
+const activityReady = new Promise(r => (resolveActivity = r));
+window.backend = {
+  me: null,
+  use: async name => (name === 'db' ? dbReady : name === 'activity' ? activityReady : name === 'downloads' ? downloads : null)
+};
+
+/* ---------- change tracking ---------- */
+const SKIP = new Set(['updatedAt', 'createdAt', 'updatedBy', 'updatedByName']);
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const same = (a, b) => (a == null || a === '' ? '' : JSON.stringify(a)) === (b == null || b === '' ? '' : JSON.stringify(b));
+const show = v => (v == null || v === '' ? '' : typeof v === 'string' ? v.slice(0, 160) : JSON.stringify(v).slice(0, 160));
+
+function diff(before = {}, after = {}, onlyGiven) {
+  const keys = onlyGiven ? Object.keys(after) : [...new Set([...Object.keys(before || {}), ...Object.keys(after || {})])];
+  const out = [];
+  for (const k of keys) {
+    if (SKIP.has(k)) continue;
+    const a = before?.[k], b = after?.[k];
+    if (isObj(a) || isObj(b)) {
+      for (const sk of new Set([...Object.keys(a || {}), ...Object.keys(b || {})]))
+        if (!same(a?.[sk], b?.[sk])) out.push({ f: `${k}.${sk}`, from: show(a?.[sk]), to: show(b?.[sk]) });
+    } else if (!same(a, b)) out.push({ f: k, from: show(a), to: show(b) });
+  }
+  return out.slice(0, 40);
+}
+
+function labelOf(c, id, d = {}) {
+  if (c === 'prospects') return d.company || id;
+  if (c === 'teams') return d.name || id;
+  if (c === 'tasks') return `${d.tid || id}: ${d.title || ''}`;
+  if (c === 'members') return d.name || id;
+  if (c === 'milestones') return d.title || id;
+  if (c === 'config') return { main: 'Event settings', packages: 'Sponsorship packages', committees: 'Committees' }[id] || id;
+  return id;
+}
+
+// Builds the page-facing db over a small set of storage primitives:
+// listenCol(c, cb(docs)), listenDoc(c, id, cb(doc|undefined)), commit(ops) where ops are
+// [kind, collection, id, data] and kind is 'set' | 'update' | 'delete' | 'log', and newId(c).
+function trackedDb(store, me) {
+  const cache = {};
+  const remember = (c, id, d) => { (cache[c] ??= {})[id] = d; };
+  const stampOf = () => ({ updatedBy: me.email, updatedByName: me.name });
+  const logEntry = (c, id, action, data, extra = {}) => ({ by: me.email, byName: me.name, col: c, docId: id, label: labelOf(c, id, data), action, changes: [], ...extra });
+
+  async function write(kind, c, id, data) {
+    const before = cache[c]?.[id];
+    const ops = [];
+    if (kind === 'delete') {
+      ops.push(['delete', c, id]);
+      ops.push(['log', 'activity', null, logEntry(c, id, 'deleted', before || {}, before ? { before } : {})]);
+    } else {
+      const after = { ...data, ...stampOf() };
+      const action = before ? 'updated' : 'created';
+      const changes = before ? diff(before, data, kind === 'update') : [];
+      ops.push([kind, c, id, after]);
+      if (action === 'created' || changes.length) ops.push(['log', 'activity', null, logEntry(c, id, action, { ...(before || {}), ...data }, { changes })]);
+    }
+    await store.commit(ops);
+  }
+  const docRef = (c, id) => ({
+    id,
+    set: d => write('set', c, id, d),
+    update: d => write('update', c, id, d),
+    delete: () => write('delete', c, id),
+    onSnapshot: (f, e) => store.listenDoc(c, id, d => { remember(c, id, d); f({ id, exists: !!d, data: () => d }); }, e)
+  });
+  const db = {
+    collection: c => ({
+      doc: id => docRef(c, id || store.newId(c)),
+      add: async d => { const r = docRef(c, store.newId(c)); await r.set(d); return r; },
+      onSnapshot: (f, e) => store.listenCol(c, docs => {
+        cache[c] = Object.fromEntries(docs.map(([id, d]) => [id, d]));
+        const list = docs.map(([id, d]) => ({ id, exists: true, data: () => d }));
+        f({ docs: list, size: list.length, empty: !list.length });
+      }, e)
+    }),
+    doc: path => { const [c, id] = path.split('/'); return docRef(c, id); }
+  };
+  const log = (action, label, changes = [], col = 'system') => store.commit([['log', 'activity', null, { by: me.email, byName: me.name, col, docId: '', label, action, changes }]]);
+  return { db, log };
+}
 
 /* ---------- sign-in screen ---------- */
 function showGate(msg, err = '', actions = []) {
@@ -50,7 +133,7 @@ const hideGate = () => { $('#gate').hidden = true; };
 /* ---------- user bar, backup, import, access ---------- */
 function userBar({ label, admin, api, onSignOut, demo }) {
   const bar = $('#userbar'); bar.innerHTML = '';
-  const add = (el) => { bar.append(el); return el; };
+  const add = el => { bar.append(el); return el; };
   const btn = (text, fn) => { const b = add(Object.assign(document.createElement('button'), { type: 'button', textContent: text })); b.addEventListener('click', fn); return b; };
   if (demo) {
     add(Object.assign(document.createElement('span'), { className: 'pill', textContent: 'Demo: sample data, changes reset on reload' }));
@@ -76,7 +159,7 @@ function importFlow(api) {
     const cols = data?.collections;
     if (!cols || typeof cols !== 'object') { alert('That file is not a tracker backup.'); return; }
     const counts = COLLECTIONS.filter(c => cols[c]).map(c => `${Object.keys(cols[c]).length} ${c}`);
-    if (!confirm(`Import ${counts.join(', ')}?\n\nRecords with the same ID are replaced. Nothing else is deleted.`)) return;
+    if (!confirm(`Import ${counts.join(', ')}?\n\nRecords with the same ID are REPLACED, including any edits made since this backup. Use this only to restore from a backup.`)) return;
     try { const n = await api.importAll(cols); alert(`Imported ${n} records.`); }
     catch (e) { alert('Import stopped: ' + (e?.message || e)); }
   });
@@ -102,7 +185,7 @@ function accessDialog(access, me) {
     });
     dlg.querySelector('#accList').addEventListener('click', async ev => {
       const b = ev.target.closest('button'); if (!b) return;
-      const li = b.closest('li'), e = li.dataset.e;
+      const e = b.closest('li').dataset.e;
       try {
         if (b.dataset.a === 'admin') await access.setAdmin(e, b.dataset.v === '1');
         if (b.dataset.a === 'rm') { if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Confirm'; return; } await access.remove(e); }
@@ -120,90 +203,74 @@ function accessDialog(access, me) {
 }
 
 /* ---------- in-memory store (demo) ---------- */
-function memoryDb(seed) {
+function memoryStore(seed) {
   const store = structuredClone(seed), subs = {};
   let n = 0;
-  const docSnap = (c, id) => ({ id, exists: !!store[c]?.[id], data: () => structuredClone(store[c]?.[id]) });
-  const colSnap = c => { const docs = Object.keys(store[c] || {}).map(id => docSnap(c, id)); return { docs, size: docs.length, empty: !docs.length }; };
-  const fire = (c, id) => queueMicrotask(() => { (subs[c] || []).forEach(f => f(colSnap(c))); (subs[c + '/' + id] || []).forEach(f => f(docSnap(c, id))); });
-  const listen = (key, f, first) => { (subs[key] ??= []).push(f); queueMicrotask(() => f(first())); return () => { subs[key] = subs[key].filter(x => x !== f); }; };
-  const docRef = (c, id) => ({
-    id,
-    set: async d => { (store[c] ??= {})[id] = structuredClone(d); fire(c, id); },
-    update: async d => { if (!store[c]?.[id]) throw new Error('not-found'); Object.assign(store[c][id], structuredClone(d)); fire(c, id); },
-    delete: async () => { delete store[c]?.[id]; fire(c, id); },
-    onSnapshot: f => listen(c + '/' + id, f, () => docSnap(c, id))
+  const colDocs = c => Object.entries(store[c] || {}).map(([id, d]) => [id, structuredClone(d)]);
+  const fire = (c, id) => queueMicrotask(() => {
+    (subs[c] || []).forEach(f => f(colDocs(c)));
+    (subs[c + '/' + id] || []).forEach(f => f(structuredClone(store[c]?.[id])));
   });
-  const db = {
-    collection: c => ({
-      doc: id => docRef(c, id || `demo${Date.now().toString(36)}${n++}`),
-      add: async d => { const r = docRef(c, `demo${Date.now().toString(36)}${n++}`); await r.set(d); return r; },
-      onSnapshot: f => listen(c, f, () => colSnap(c))
-    }),
-    doc: path => { const [c, id] = path.split('/'); return docRef(c, id); }
+  const listen = (key, f, first) => { (subs[key] ??= []).push(f); queueMicrotask(() => f(first())); return () => { subs[key] = subs[key].filter(x => x !== f); }; };
+  return {
+    newId: () => `demo${Date.now().toString(36)}${n++}`,
+    listenCol: (c, f) => listen(c, f, () => colDocs(c)),
+    listenDoc: (c, id, f) => listen(c + '/' + id, f, () => structuredClone(store[c]?.[id])),
+    async commit(ops) {
+      for (const [kind, c, id0, d] of ops) {
+        const id = id0 || `a${Date.now().toString(36)}${n++}`;
+        if (kind === 'delete') delete store[c]?.[id];
+        else if (kind === 'update') { if (!store[c]?.[id]) throw new Error('not-found'); Object.assign(store[c][id], structuredClone(d)); }
+        else (store[c] ??= {})[id] = structuredClone(kind === 'log' ? { ...d, at: Date.now() } : d);
+        fire(c, id);
+      }
+    },
+    raw: store
   };
-  const api = {
-    exportAll: async () => ({ app: 'golf-tournament-crm', version: 1, exportedAt: new Date().toISOString(), collections: Object.fromEntries(COLLECTIONS.map(c => [c, structuredClone(store[c] || {})])) }),
-    importAll: async cols => { let k = 0; for (const c of COLLECTIONS) for (const [id, d] of Object.entries(cols[c] || {})) { (store[c] ??= {})[id] = structuredClone(d); k++; fire(c, id); } return k; }
-  };
-  return { db, api };
 }
 
-/* ---------- Firestore adapter ---------- */
-function firestoreDb(F, fs) {
-  const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
-  const docRef = ref => ({
-    id: ref.id,
-    set: d => F.setDoc(ref, d),
-    update: d => F.updateDoc(ref, d),
-    delete: () => F.deleteDoc(ref),
-    onSnapshot: (f, e) => F.onSnapshot(ref, s => f(docSnap(s)), e)
-  });
-  const db = {
-    collection: c => {
-      const col = F.collection(fs, c);
-      return {
-        doc: id => docRef(id ? F.doc(col, id) : F.doc(col)),
-        add: async d => docRef(await F.addDoc(col, d)),
-        onSnapshot: (f, e) => F.onSnapshot(col, s => f({ docs: s.docs.map(docSnap), size: s.size, empty: s.empty }), e)
-      };
-    },
-    doc: path => { const [c, id] = path.split('/'); return docRef(F.doc(fs, c, id)); }
-  };
-  const api = {
-    async exportAll() {
-      const collections = {};
-      for (const c of COLLECTIONS) {
-        const snap = await F.getDocs(F.collection(fs, c));
-        collections[c] = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+/* ---------- Firestore store ---------- */
+function firestoreStore(F, fs) {
+  return {
+    newId: c => F.doc(F.collection(fs, c)).id,
+    listenCol: (c, f, e) => F.onSnapshot(F.collection(fs, c), s => f(s.docs.map(d => [d.id, d.data()])), e),
+    listenDoc: (c, id, f, e) => F.onSnapshot(F.doc(fs, c, id), s => f(s.exists() ? s.data() : undefined), e),
+    async commit(ops) {
+      const b = F.writeBatch(fs);
+      for (const [kind, c, id, d] of ops) {
+        if (kind === 'log') b.set(F.doc(F.collection(fs, 'activity')), { ...d, at: F.serverTimestamp() });
+        else if (kind === 'delete') b.delete(F.doc(fs, c, id));
+        else if (kind === 'update') b.update(F.doc(fs, c, id), d);
+        else b.set(F.doc(fs, c, id), d);
       }
-      return { app: 'golf-tournament-crm', version: 1, exportedAt: new Date().toISOString(), collections };
-    },
-    async importAll(cols) {
-      const writes = COLLECTIONS.flatMap(c => Object.entries(cols[c] || {}).map(([id, d]) => [c, id, d]));
-      for (let i = 0; i < writes.length; i += 400) {
-        const b = F.writeBatch(fs);
-        writes.slice(i, i + 400).forEach(([c, id, d]) => b.set(F.doc(fs, c, id), d));
-        await b.commit();
-      }
-      return writes.length;
-    },
-    access: {
-      list: async () => (await F.getDocs(F.collection(fs, 'allow'))).docs.map(d => ({ email: d.id, admin: !!d.data().admin })),
-      add: e => F.setDoc(F.doc(fs, 'allow', e), { admin: false, addedAt: Date.now() }),
-      setAdmin: (e, admin) => F.updateDoc(F.doc(fs, 'allow', e), { admin }),
-      remove: e => F.deleteDoc(F.doc(fs, 'allow', e))
+      await b.commit();
     }
   };
-  return { db, api };
+}
+
+function activityFeed(subscribe) {
+  return { onSnapshot: (f, e) => subscribe(f, e) };
 }
 
 /* ---------- start ---------- */
 async function startDemo() {
   const { demoData } = await import('./demo.js');
-  const { db, api } = memoryDb(demoData());
+  const seed = demoData();
+  const store = memoryStore(seed);
+  const me = { email: 'jordan.ellis@example.com', name: 'Jordan Ellis' };
+  window.backend.me = me;
+  const { db, log } = trackedDb(store, me);
+  const api = {
+    exportAll: async () => ({ app: 'golf-tournament-crm', version: 1, exportedAt: new Date().toISOString(), collections: Object.fromEntries([...COLLECTIONS, 'activity'].map(c => [c, structuredClone(store.raw[c] || {})])) }),
+    importAll: async cols => {
+      const ops = COLLECTIONS.flatMap(c => Object.entries(cols[c] || {}).map(([id, d]) => ['set', c, id, d]));
+      await store.commit(ops); await log('imported', 'Backup import', [{ f: 'records', from: '', to: String(ops.length) }], 'import');
+      return ops.length;
+    }
+  };
   hideGate();
   userBar({ admin: true, api, demo: true });
+  resolveActivity(activityFeed((f) => store.listenCol('activity', docs => f(docs.map(([id, d]) => ({ id, ...d })).sort((a, b) => b.at - a.at).slice(0, ACTIVITY_LIMIT)))));
   resolveDb(db);
 }
 
@@ -230,13 +297,46 @@ async function startLive() {
     if (!user) { showGate('Sign in with the Google account the board has on file.', '', [['Sign in with Google', signIn]]); return; }
     const email = (user.email || '').toLowerCase();
     showGate('Checking access…');
-    let me = null;
-    try { const s = await F.getDoc(F.doc(fs, 'allow', email)); me = s.exists() ? s.data() : null; } catch (e) { me = null; }
-    if (!me) { showGate(`${email} is not on the access list yet.`, 'Ask an admin to add this email, then reload the page.', [['Use a different account', signOut]]); return; }
+    let rec = null;
+    try { const s = await F.getDoc(F.doc(fs, 'allow', email)); rec = s.exists() ? s.data() : null; } catch (e) { rec = null; }
+    if (!rec) { showGate(`${email} is not on the access list yet.`, 'Ask an admin to add this email, then reload the page.', [['Use a different account', signOut]]); return; }
+    if (started) { hideGate(); return; }
+    started = true;
+    const me = { email, name: user.displayName || email };
+    window.backend.me = me;
+    const store = firestoreStore(F, fs);
+    const { db, log } = trackedDb(store, me);
+    const api = {
+      async exportAll() {
+        const collections = {};
+        for (const c of [...COLLECTIONS, 'activity']) {
+          const snap = await F.getDocs(F.collection(fs, c));
+          collections[c] = Object.fromEntries(snap.docs.map(d => [d.id, c === 'activity' ? { ...d.data(), at: d.data().at?.toMillis?.() ?? null } : d.data()]));
+        }
+        return { app: 'golf-tournament-crm', version: 1, exportedAt: new Date().toISOString(), collections };
+      },
+      async importAll(cols) {
+        const writes = COLLECTIONS.flatMap(c => Object.entries(cols[c] || {}).map(([id, d]) => [c, id, d]));
+        for (let i = 0; i < writes.length; i += 400) {
+          const b = F.writeBatch(fs);
+          writes.slice(i, i + 400).forEach(([c, id, d]) => b.set(F.doc(fs, c, id), d));
+          await b.commit();
+        }
+        await log('imported', 'Backup import', [{ f: 'records', from: '', to: String(writes.length) }], 'import');
+        return writes.length;
+      },
+      access: {
+        list: async () => (await F.getDocs(F.collection(fs, 'allow'))).docs.map(d => ({ email: d.id, admin: !!d.data().admin })),
+        add: async e => { await F.setDoc(F.doc(fs, 'allow', e), { admin: false, addedAt: Date.now(), addedBy: email }); await log('granted access', e, [], 'allow'); },
+        setAdmin: async (e, admin) => { await F.updateDoc(F.doc(fs, 'allow', e), { admin }); await log(admin ? 'made admin' : 'removed admin', e, [], 'allow'); },
+        remove: async e => { await F.deleteDoc(F.doc(fs, 'allow', e)); await log('removed access', e, [], 'allow'); }
+      }
+    };
     hideGate();
-    const { db, api } = firestoreDb(F, fs);
-    userBar({ label: email, admin: !!me.admin, api, onSignOut: signOut });
-    if (!started) { started = true; resolveDb(db); }
+    userBar({ label: email, admin: !!rec.admin, api, onSignOut: signOut });
+    const q = F.query(F.collection(fs, 'activity'), F.orderBy('at', 'desc'), F.limit(ACTIVITY_LIMIT));
+    resolveActivity(activityFeed((f, e) => F.onSnapshot(q, s => f(s.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, ...x, at: x.at?.toMillis?.() ?? Date.now() }; })), e)));
+    resolveDb(db);
   });
 }
 

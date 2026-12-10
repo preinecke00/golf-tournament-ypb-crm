@@ -123,7 +123,21 @@ export function demoData() {
     ['Tournament day', 120, 'All committees'], ['Thank-yous and feedback', 127, 'All committees']
   ].map(([title, d, lead], i) => [`M-${i + 1}`, { title, date: day(d), lead, phase: '', notes: '', done: d < 0 }]));
 
+  const ago = (h) => now - h * 3600e3;
+  const ev = (h, who, col, docId, label, action, changes = []) => [`seed${h}`, { at: ago(h), by: who.toLowerCase().replace(' ', '.') + '@example.com', byName: who, col, docId, label, action, changes }];
+  const activity = Object.fromEntries([
+    ev(0.4, 'Priya Natarajan', 'prospects', id('Bluefin Credit Union'), 'Bluefin Credit Union', 'updated', [{ f: 'status', from: 'Contacted', to: 'In conversation' }, { f: 'next', from: '', to: day(3) }]),
+    ev(1.2, 'Marcus Bell', 'tasks', 'T-043', 'T-043: Confirm golfer count and food budget', 'updated', [{ f: 'status', from: 'Not Started', to: 'In Progress' }]),
+    ev(2.5, 'Devin Ortiz', 'prospects', id('Copper Kettle Brewing'), 'Copper Kettle Brewing', 'updated', [{ f: 'owner', from: '', to: 'Devin Ortiz' }]),
+    ev(5, 'Hannah Cho', 'prospects', id('Lakeside Cabins'), 'Lakeside Cabins', 'updated', [{ f: 'status', from: 'In conversation', to: 'Committed' }, { f: 'value', from: '900', to: '1200' }]),
+    ev(26, 'Taylor Brooks', 'teams', id('Grip It & Sip It'), 'Grip It & Sip It', 'updated', [{ f: 'p3', from: '', to: 'Reese Holt' }, { f: 'p4', from: '', to: 'Cameron Kim' }]),
+    ev(27, 'Jordan Ellis', 'prospects', id('Meridian Health'), 'Meridian Health', 'created'),
+    ev(30, 'Lena Park', 'prospects', 'd-oldtownframing', 'Old Town Framing', 'deleted', []),
+    ev(50, 'Sam Whitaker', 'tasks', 'T-061', 'T-061: Plan athlete-hole experience with the athletes', 'updated', [{ f: 'owner', from: '', to: 'Sam Whitaker' }, { f: 'status', from: 'Not Started', to: 'In Progress' }])
+  ]);
+  activity.seed30.before = { type: 'Raffle item', company: 'Old Town Framing', contact: 'Robin Shaw', owner: 'Lena Park', status: 'Contacted', item: 'Custom frame, $75 value', basket: 'Date Night basket', value: 75, cat: 'Other', seg: 'New prospect', createdAt: ago(200), updatedAt: ago(30) };
   return {
+    activity,
     prospects, teams, tasks, milestones,
     members: Object.fromEntries(members.map(([name, committees, role]) => [id(name), { name, committees, role: role || '', scratch: rnd() < .6, bottle: rnd() < .4, createdAt: now }])),
     config: {

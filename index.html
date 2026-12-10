@@ -175,6 +175,24 @@ tr.done td{opacity:.55}
 #gate p{margin:0;color:var(--mute)}
 #gate .err{color:var(--flag);font-weight:600}
 #gate a{color:var(--fair)}
+.tab .new{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--flag);color:#fff;font:600 12px/20px Inter,sans-serif;text-align:center}
+.feed{list-style:none;margin:0;padding:0}
+.feed h3{font-size:16px;color:var(--mute);margin:18px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev .who b{display:block;font-weight:600}
+.ev .who span{font-size:13px;color:var(--mute)}
+.ev .what{font-size:15px}
+.ev .verb{color:var(--mute)}
+.ev .verb.deleted{color:var(--flag);font-weight:600}
+.ev .verb.created{color:var(--fair);font-weight:600}
+.ev a{color:var(--ink);font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ev ul{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute)}
+.ev ul li{padding:1px 0;overflow-wrap:anywhere}
+.ev ul b{color:var(--ink);font-weight:500}
+.ev s{text-decoration-color:var(--flag)}
+.ev .restore{margin-top:6px;min-height:30px;padding:2px 10px;font-size:13px}
+.meta{font-size:12px;color:var(--mute);margin:8px 0 0}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr)}}
 .acc{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;max-height:50vh;overflow:auto}
 .acc li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
 .acc li span{overflow-wrap:anywhere}
@@ -207,6 +225,7 @@ tr.done td{opacity:.55}
     <button class="tab" role="tab" data-tab="foursomes" type="button">Foursomes</button>
     <button class="tab" role="tab" data-tab="tasks" type="button">Committees &amp; tasks</button>
     <button class="tab" role="tab" data-tab="board" type="button">Board</button>
+    <button class="tab" role="tab" data-tab="activity" type="button">Activity<span class="new" id="actNew" hidden></span></button>
   </div>
 
   <div id="view-sponsors" class="main view">
@@ -289,6 +308,23 @@ tr.done td{opacity:.55}
     </aside>
   </div>
 
+  <div id="view-activity" class="main view" hidden>
+    <div>
+      <div class="bar">
+        <input type="search" id="aq" placeholder="Search company, task, field, value">
+        <select id="aWho"><option value="">Everyone</option></select>
+        <select id="aArea"><option value="">All areas</option></select>
+        <label class="inline" style="font-size:14px"><input type="checkbox" id="aMine"> Hide my changes</label>
+      </div>
+      <ul class="feed" id="feed"></ul>
+      <button type="button" class="more" id="moreA" hidden>Show more</button>
+      <p class="note" style="margin-top:10px">Every save is logged with who made it and what changed. Entries cannot be edited or deleted. Deleted records keep a copy here so they can be restored. Shows the latest 500 changes; Download backup includes the full log.</p>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>Most active, last 7 days</h2><ol class="lb" id="actLb"></ol></div>
+    </aside>
+  </div>
+
   <div id="view-board" class="main view" hidden>
     <div>
       <h2>Board roster and contributions</h2>
@@ -332,6 +368,7 @@ tr.done td{opacity:.55}
     <label>Next follow-up<input id="next" type="date"></label>
     <label class="full">Notes<textarea id="notes" rows="3"></textarea></label>
   </div>
+  <p class="meta" id="dMeta"></p>
   <p id="err" class="warn" hidden></p>
   <div class="acts"><button type="button" class="del" id="delBtn" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="save">Save</button></div>
 </form></dialog>
@@ -357,6 +394,7 @@ tr.done td{opacity:.55}
     <label>Next follow-up<input id="t_next" type="date"></label>
     <label class="full">Notes (shirt sizes, dietary needs, cart pairings)<textarea id="t_notes" rows="2"></textarea></label>
   </div>
+  <p class="meta" id="tMeta"></p>
   <p id="terr" class="warn" hidden></p>
   <div class="acts"><button type="button" class="del" id="tdel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="tsave">Save</button></div>
 </form></dialog>
@@ -386,6 +424,7 @@ tr.done td{opacity:.55}
     <div class="full histBox" id="kLink" hidden></div>
     <label class="full">Notes and updates<textarea id="k_notes" rows="3"></textarea></label>
   </div>
+  <p class="meta" id="kMeta"></p>
   <p id="kerr" class="warn" hidden></p>
   <div class="acts"><button type="button" class="del" id="kdel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="ksave">Save</button></div>
 </form></dialog>
@@ -682,7 +721,7 @@ function openTask(t){
   if(!t){$('#k_status').value='Not Started';$('#k_priority').value='Medium'}
   $('#kTitle').textContent=t?`Edit ${t.tid}`:'Add task';
   const lk=t&&linked(t.tid);$('#kLink').hidden=!lk;if(lk)$('#kLink').textContent='From the tracker: '+lk;
-  $('#kdel').hidden=!t;$('#kerr').hidden=true;kdlg.showModal();
+  $('#kdel').hidden=!t;$('#kerr').hidden=true;$('#kMeta').textContent=metaOf(t);kdlg.showModal();
 }
 $('#k_committee').addEventListener('change',()=>{$('#k_owner').innerHTML=ownerOptions($('#k_committee').value,$('#k_owner').value)});
 $('#addTask').addEventListener('click',()=>openTask());
@@ -694,9 +733,53 @@ $('#kfrm').addEventListener('submit',async e=>{e.preventDefault();if(!kcol){$('#
   $('#ksave').disabled=false});
 $('#kdel').addEventListener('click',async()=>{if(!kDelArmed){kDelArmed=true;$('#kdel').textContent='Click again to delete';return}try{await kcol.doc(kEditing.id).delete();kdlg.close()}catch(x){$('#kerr').textContent='Delete failed.';$('#kerr').hidden=false}});
 
-function render(){draw();renderPlan();renderBoard();renderSponsors();renderRaffle();renderTeams();renderTasks()}
 
-function setTab(t){if(!['sponsors','raffle','foursomes','tasks','board'].includes(t))t='sponsors';curTab=t;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t))}
+/* activity log */
+let acts=[],limA=100,seenAt=0;
+try{seenAt=+localStorage.getItem('actSeen')||0}catch(e){}
+const AREA={prospects:'Sponsors and donors',teams:'Foursomes',tasks:'Tasks',members:'Board',milestones:'Milestones',config:'Settings',allow:'Access',import:'Import',system:'System'};
+const FL={company:'Company',contact:'Contact',ctitle:'Contact title',email:'Email',phone:'Phone',address:'Address',owner:'Owner',connection:'Connection',seg:'Segment',status:'Status',level:'Package',ask:'Ask',committed:'Committed',logo:'Logo received',thanks:'Thank-you sent',item:'Item',basket:'Basket or lot',value:'Value',cat:'Category',last:'Last contacted',next:'Next follow-up',notes:'Notes',type:'Type',name:'Name',captain:'Player 1',p2:'Player 2',p3:'Player 3',p4:'Player 4',h1:'Player 1 hcp',h2:'Player 2 hcp',h3:'Player 3 hcp',h4:'Player 4 hcp',fee:'Fee',start:'Starting hole',kind:'Kind',sponsorId:'Sponsor',title:'Title',committee:'Committee',stream:'Workstream',due:'Due',priority:'Priority',deps:'Depends on',scratch:'Scratch-offs',bottle:'Bottle',committees:'Committees',role:'Role',done:'Done',date:'Date',goal:'Goal',teamPrice:'Foursome price',fieldCap:'Field size','actual.dayof':'Day-of raised','actual.auction':'Auction raised',list:'Packages',records:'Records'};
+const fieldName=f=>FL[f]||(f.startsWith('targets.')?'Target, '+f.slice(8):f.startsWith('history.')?'Giving history '+f.slice(8):f);
+const fmtWhen=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const metaOf=r=>r&&(r.updatedByName||r.updatedBy)?`Last edited by ${r.updatedByName||r.updatedBy}${r.updatedAt?' · '+fmtWhen(r.updatedAt):''}`:'';
+const meEmail=()=>window.backend?.me?.email||'';
+function markSeen(){seenAt=Date.now();try{localStorage.setItem('actSeen',String(seenAt))}catch(e){}renderActivity()}
+const dayLabel=t=>{const d=new Date(t),k=d.toDateString(),y=new Date(Date.now()-864e5).toDateString();return k===new Date().toDateString()?'Today':k===y?'Yesterday':d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})};
+function renderActivity(){
+  const nw=acts.filter(a=>a.at>seenAt&&a.by!==meEmail()).length;
+  $('#actNew').hidden=!nw||curTab==='activity';$('#actNew').textContent=nw;
+  const people=[...new Map(acts.map(a=>[a.by,a.byName||a.by])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  const cw=$('#aWho').value;$('#aWho').innerHTML='<option value="">Everyone</option>'+people.map(([e,n])=>`<option value="${esc(e)}"${e===cw?' selected':''}>${esc(n)}</option>`).join('');
+  const areas=[...new Set(acts.map(a=>a.col))];const ca=$('#aArea').value;
+  $('#aArea').innerHTML='<option value="">All areas</option>'+areas.map(c=>`<option value="${esc(c)}"${c===ca?' selected':''}>${esc(AREA[c]||c)}</option>`).join('');
+  const q=norm($('#aq').value),mine=$('#aMine').checked;
+  const list=acts.filter(a=>(!cw||a.by===cw)&&(!ca||a.col===ca)&&(!mine||a.by!==meEmail())&&(!q||norm([a.label,a.byName,a.action,...(a.changes||[]).flatMap(c=>[fieldName(c.f),c.from,c.to])].join(' ')).includes(q)));
+  let last='';
+  $('#feed').innerHTML=list.slice(0,limA).map(a=>{const d=dayLabel(a.at),h=d!==last?`<h3>${esc(d)}</h3>`:'';last=d;
+    const ch=(a.changes||[]).map(c=>`<li><b>${esc(fieldName(c.f))}</b>: ${c.from?`<s>${esc(c.from)}</s> → `:''}${c.to?esc(c.to):'<i>cleared</i>'}</li>`).join('');
+    const canOpen=['prospects','teams','tasks'].includes(a.col)&&a.action!=='deleted';
+    return `${h}<li class="ev" data-a="${esc(a.id)}"><div class="who"><b>${esc(a.byName||a.by)}</b><span>${esc(new Date(a.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}${a.at>seenAt&&a.by!==meEmail()?' · <span class="late">new</span>':''}</span></div><div class="what"><span class="verb ${esc(a.action)}">${esc(a.action[0].toUpperCase()+a.action.slice(1))}</span> ${canOpen?`<a data-open>${esc(a.label)}</a>`:`<b>${esc(a.label)}</b>`} <span class="tag line">${esc(AREA[a.col]||a.col)}</span>${ch?`<ul>${ch}</ul>`:''}${a.action==='deleted'&&a.before?'<button type="button" class="restore" data-restore>Restore</button>':''}</div></li>`}).join('')||`<li class="note" style="padding:24px 0">${acts.length?'Nothing matches these filters.':'No changes logged yet. Every edit from now on shows up here.'}</li>`;
+  $('#moreA').hidden=list.length<=limA;$('#moreA').textContent=`Show ${Math.min(100,list.length-limA)} more`;
+  const wk=Date.now()-7*864e5,by={};acts.filter(a=>a.at>wk).forEach(a=>{const b=by[a.by]||(by[a.by]={n:0,name:a.byName||a.by});b.n++});
+  $('#actLb').innerHTML=Object.values(by).sort((a,b)=>b.n-a.n).slice(0,10).map((b,i)=>`<li><span class="r">${i+1}</span><span>${esc(b.name)}</span><span class="num">${b.n}</span></li>`).join('')||'<li class="note" style="display:block">No changes this week.</li>';
+}
+['#aq','#aWho','#aArea','#aMine'].forEach(x=>$(x).addEventListener('input',()=>{limA=100;renderActivity()}));
+$('#moreA').addEventListener('click',()=>{limA+=100;renderActivity()});
+$('#feed').addEventListener('click',async e=>{
+  const li=e.target.closest('.ev');if(!li)return;const a=acts.find(x=>x.id===li.dataset.a);if(!a)return;
+  if(e.target.closest('[data-open]')){
+    if(a.col==='prospects'){const r=rows.find(x=>x.id===a.docId);if(r)openForm(r);else showBanner('That record no longer exists.')}
+    if(a.col==='teams'){const t=teams.find(x=>x.id===a.docId);if(t)openTeam(t);else showBanner('That foursome no longer exists.')}
+    if(a.col==='tasks'){const t=tasks.find(x=>x.id===a.docId);if(t)openTask(t);else showBanner('That task no longer exists.')}
+  }
+  const rb=e.target.closest('[data-restore]');
+  if(rb&&a.before){if(rb.dataset.armed!=='1'){rb.dataset.armed='1';rb.textContent='Click again to restore';return}
+    try{const db=await window.backend.use('db');await db.collection(a.col).doc(a.docId).set({...a.before,updatedAt:Date.now()});rb.textContent='Restored';rb.disabled=true}catch(x){showBanner(failMsg)}}
+});
+
+function render(){draw();renderPlan();renderBoard();renderSponsors();renderRaffle();renderTeams();renderTasks();renderActivity()}
+
+function setTab(t){if(!['sponsors','raffle','foursomes','tasks','board','activity'].includes(t))t='sponsors';curTab=t;if(t==='activity')markSeen();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t))}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab;setTab(b.dataset.tab)}));
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));setTab(location.hash.slice(1));
 
@@ -756,6 +839,7 @@ function openForm(r,typeDefault){
   document.querySelector(`input[name=type][value="${t}"]`).checked=true;setType(t);
   const hb=$('#histBox');hb.hidden=!(r&&(r.lifetime||histText(r.history)));if(!hb.hidden)hb.textContent=`Giving history: ${histText(r.history)||'none'}. Lifetime ${money(r.lifetime)}.`;
   $('#delBtn').hidden=!r;$('#err').hidden=true;checkDupe();levelNote();
+  $('#dMeta').textContent=metaOf(r);
   dlg.showModal();
 }
 function checkDupe(){
@@ -820,6 +904,7 @@ function openTeam(t,sponsorId){
   $('#t_sponsor').value=t?.sponsorId||sponsorId||'';
   if(sponsorId)$('#t_sponsor').dispatchEvent(new Event('change'));
   $('#tdel').hidden=!t;$('#terr').hidden=true;alsoCheck();startCheck();
+  $('#tMeta').textContent=metaOf(t);
   tdlg.showModal();
 }
 $('#addTeam').addEventListener('click',()=>openTeam());
@@ -832,7 +917,7 @@ $('#tfrm').addEventListener('submit',async e=>{
   if(!d.name)return;
   if(d.owner)try{localStorage.setItem('sotOwner',d.owner)}catch(x){}
   $('#tsave').disabled=true;
-  try{if(tEditing)await tcol.doc(tEditing.id).set({...d,createdAt:tEditing.createdAt||Date.now()});else{d.createdAt=Date.now();await tcol.add(d)}tdlg.close()}
+  try{if(tEditing){const {id,...prev}=tEditing;await tcol.doc(id).set({...prev,...d,createdAt:prev.createdAt||Date.now()})}else{d.createdAt=Date.now();await tcol.add(d)}tdlg.close()}
   catch(x){$('#terr').textContent='Save failed. Check your connection, or ask an admin to confirm your access.';$('#terr').hidden=false}
   $('#tsave').disabled=false;
 });
@@ -885,6 +970,7 @@ render();
   kcol.onSnapshot(snap=>{tasks=snap.docs.map(d=>({status:'Not Started',...d.data(),id:d.id,tid:d.data().tid||d.id})).filter(t=>t.title);render()},onErr);
   mscol.onSnapshot(snap=>{miles=snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.title&&m.date);render()},()=>{});
   cdoc.onSnapshot(s=>{comm=s.exists?{list:[],...s.data()}:{list:[]};render()},()=>{});
+  window.backend.use('activity').then(f=>f&&f.onSnapshot(list=>{acts=list;renderActivity()},()=>{}));
   mcol.onSnapshot(snap=>{members=snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.name);render()},onErr);
 })();
 }
