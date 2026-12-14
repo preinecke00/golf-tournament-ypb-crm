@@ -14,8 +14,9 @@
    COLOUR white ground, fairway green, sand, one flag red for overdue and the pin
    TYPE Barlow Condensed for figures and titles + Inter for text
    LAYOUT laptop: title + fairway full width, plan cards, tabs, list (left) and side panels (right); phone: stacked, list as cards */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5b6a61,#9fb0a5);--line:light-dark(#dfe6e1,#25362b);--panel:light-dark(#f4f7f4,#16241b);--fair:light-dark(#1f6b3a,#4fb873);--fairm:light-dark(#79b48a,#2f7a4a);--fair2:light-dark(#cfe5d4,#1f3d29);--sand:light-dark(#efe3bd,#4a4329);--flag:light-dark(#d33a22,#ff6a4f);--btn:light-dark(#14201a,#e8efe9);--btnink:light-dark(#fff,#0f1a13)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#14201a;--mute:#5b6a61;--line:#dfe6e1;--panel:#f4f7f4;--fair:#1f6b3a;--fairm:#79b48a;--fair2:#cfe5d4;--sand:#efe3bd;--flag:#d33a22;--btn:#14201a;--btnink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a13;--ink:#e8efe9;--mute:#9fb0a5;--line:#25362b;--panel:#16241b;--fair:#4fb873;--fairm:#2f7a4a;--fair2:#1f3d29;--sand:#4a4329;--flag:#ff6a4f;--btn:#e8efe9;--btnink:#0f1a13}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a13;--ink:#e8efe9;--mute:#9fb0a5;--line:#25362b;--panel:#16241b;--fair:#4fb873;--fairm:#2f7a4a;--fair2:#1f3d29;--sand:#4a4329;--flag:#ff6a4f;--btn:#e8efe9;--btnink:#0f1a13}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -50,7 +51,7 @@ svg .big{font:700 20px "Barlow Condensed",sans-serif;fill:var(--ink)}
 .track i.p{background:var(--fairm);opacity:.55}
 .planNote{font-size:13px;color:var(--mute);margin:10px 0 0}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
-.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-size:16px;white-space:nowrap}
+.tab{flex:0 0 auto;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-size:16px;white-space:nowrap}
 .tab[aria-selected=true]{border-bottom-color:var(--fair);color:var(--fair)}
 .main{display:grid;gap:24px}
 @media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 320px}}
@@ -140,7 +141,9 @@ label.inline{display:flex;align-items:center;gap:8px;color:var(--ink);font-weigh
 .seg input{margin:0}
 .players{display:grid;gap:6px;font-size:13px;color:var(--mute)}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
-.pkrow{display:grid;grid-template-columns:minmax(0,1fr) 100px 70px 80px 40px;gap:6px;margin-bottom:6px;align-items:center}
+.pkrow{display:grid;grid-template-columns:minmax(0,1fr) 100px 70px 80px 40px;gap:6px;margin-bottom:10px;align-items:center}
+.pkrow .its{grid-column:1/-1}
+.pktools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
 .pkrow input{font-size:14px;padding:6px 8px}
 .pkrow button{min-height:34px;padding:4px}
 
@@ -197,6 +200,35 @@ tr.done td{opacity:.55}
 .acc li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
 .acc li span{overflow-wrap:anywhere}
 .acc button{min-height:30px;padding:2px 8px;font-size:13px}
+.tag.hi{background:none;border:1px solid var(--flag);color:var(--flag);font-weight:600}
+.tag.lo{background:none;color:var(--mute);border:1px dashed var(--line)}
+.cellsel{display:grid;gap:4px;justify-items:end}
+@media(min-width:601px){.cellsel{justify-items:start}}
+td select.pri{font-size:13px;padding:3px 6px}
+select.pri.High{color:var(--flag);border-color:var(--flag);font-weight:600}
+.inv .its{grid-column:1/-1;font-size:12px;color:var(--mute);margin:-4px 0 8px}
+.inv .its b{color:var(--ink);font-weight:500}
+.thread{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;scroll-margin-top:16px}
+.thread.res{background:var(--panel)}
+.thread.flash{outline:2px solid var(--fair);outline-offset:-2px}
+.thread header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.thread h3{font-size:19px;margin-right:auto}
+.thread .by{font-size:13px;color:var(--mute);margin-top:2px}
+.thread .by a{color:var(--fair);font-weight:600;cursor:pointer}
+.thread .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.replies{list-style:none;margin:10px 0 0;padding:0 0 0 12px;border-left:3px solid var(--fair2);display:grid;gap:10px}
+.replies li{font-size:14px}
+.replies .who{font-size:13px;color:var(--mute)}
+.replies .who b{color:var(--ink)}
+.replies .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.replies .x{border:0;background:none;color:var(--mute);min-height:0;padding:0 4px;font-size:12px}
+.reply{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
+.reply textarea{flex:1;min-height:42px;font-size:15px;resize:vertical}
+.tacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.small{min-height:30px;padding:2px 10px;font:500 13px Inter,sans-serif}
+.mention{color:var(--fair);font-weight:600}
+.dnotes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:10px 0 0}
+.plangrid h3{grid-column:1/-1;font-size:17px;margin:8px 0 -4px}
 </style>
 </head>
 <body>
@@ -209,7 +241,7 @@ tr.done td{opacity:.55}
       <h1 id="appTitle">Golf Tournament Tracker</h1>
       <p class="sub"><span id="orgLine"></span> <span class="event" id="eventLine"></span></p>
     </div>
-    <label class="goal" for="goalIn">Goal $ <input id="goalIn" type="number" min="0" step="1000" value="60000"></label>
+    <button type="button" id="editPlan">Edit plan and targets</button>
   </div>
   <div class="fig" id="fig"><svg id="fw" aria-label="Progress toward fundraising goal"></svg></div>
   <h2 style="margin-top:8px">Path to the goal</h2>
@@ -224,6 +256,7 @@ tr.done td{opacity:.55}
     <button class="tab" role="tab" data-tab="raffle" type="button">Raffle, auction &amp; in-kind</button>
     <button class="tab" role="tab" data-tab="foursomes" type="button">Foursomes</button>
     <button class="tab" role="tab" data-tab="tasks" type="button">Committees &amp; tasks</button>
+    <button class="tab" role="tab" data-tab="notes" type="button">Discussion<span class="new" id="noteNew" hidden></span></button>
     <button class="tab" role="tab" data-tab="board" type="button">Board</button>
     <button class="tab" role="tab" data-tab="activity" type="button">Activity<span class="new" id="actNew" hidden></span></button>
   </div>
@@ -233,12 +266,13 @@ tr.done td{opacity:.55}
       <div class="bar">
         <input type="search" id="q" placeholder="Search company, contact, notes">
         <select id="fOwner"><option value="">All board members</option></select>
-        <select id="sort"><option value="life">Sort: lifetime giving</option><option value="follow">Sort: next follow-up</option><option value="company">Sort: company A to Z</option><option value="amount">Sort: ask amount</option><option value="updated">Sort: recently updated</option></select>
+        <select id="fPri"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option><option value="__none">No priority set</option></select>
+        <select id="sort"><option value="life">Sort: lifetime giving</option><option value="pri">Sort: priority</option><option value="follow">Sort: next follow-up</option><option value="company">Sort: company A to Z</option><option value="amount">Sort: ask amount</option><option value="updated">Sort: recently updated</option></select>
         <button class="primary" id="addBtn" type="button">+ Add sponsor</button>
       </div>
       <div class="chips" id="segChips"></div>
       <div class="chips" id="chips"></div>
-      <div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Main contact</th><th>Board member</th><th>Status</th><th class="amt">Amount</th><th>Follow up</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Main contact</th><th>Board member</th><th>Status and priority</th><th class="amt">Amount</th><th>Follow up</th></tr></thead><tbody id="rows"></tbody></table></div>
       <button type="button" class="more" id="moreS" hidden>Show more</button>
       <div id="empty" class="empty" hidden><b>No sponsors yet</b>Add the first company you plan to approach.</div>
       <p class="note" style="margin-top:10px"><button type="button" class="csv" data-c="s">Export CSV</button></p>
@@ -257,10 +291,11 @@ tr.done td{opacity:.55}
       <select id="rType"><option value="">All types</option><option>Raffle item</option><option>Silent auction</option><option>In-kind</option></select>
       <select id="rCat"><option value="">All categories</option></select>
       <select id="rOwner"><option value="">All board members</option></select>
+      <select id="rPri"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option><option value="__none">No priority set</option></select>
       <button class="primary" id="addR" type="button">+ Add donor</button>
     </div>
     <div class="chips" id="rChips"></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Donor</th><th>Contact</th><th>Board member</th><th>Status</th><th class="amt">Item and value</th><th>Follow up</th></tr></thead><tbody id="rrows"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Donor</th><th>Contact</th><th>Board member</th><th>Status and priority</th><th class="amt">Item and value</th><th>Follow up</th></tr></thead><tbody id="rrows"></tbody></table></div>
     <button type="button" class="more" id="moreR" hidden>Show more</button>
     <p class="note" style="margin-top:10px"><button type="button" class="csv" data-c="i">Export CSV</button> Item values are not cash. Raffle tickets and auction bids count toward the goal through the plan cards above.</p>
   </div>
@@ -269,7 +304,7 @@ tr.done td{opacity:.55}
     <div>
       <div class="settings">
         <label class="goal" for="teamPrice">Foursome price $ <input id="teamPrice" type="number" min="0" step="50"></label>
-        <label class="goal" for="fieldCap">Field size (teams) <input id="fieldCap" type="number" min="1" max="80" value="28"></label>
+        <label class="goal" for="maxPlayers">Max players <input id="maxPlayers" type="number" min="4" max="320" step="4" value="100"></label><span class="goal" id="capNote"></span>
       </div>
       <div class="sheet" id="sheet" aria-label="Tee sheet"></div>
       <div class="legend" id="legend"></div>
@@ -325,6 +360,23 @@ tr.done td{opacity:.55}
     </aside>
   </div>
 
+  <div id="view-notes" class="main view" hidden>
+    <div>
+      <div class="bar">
+        <input type="search" id="nq" placeholder="Search notes, questions and replies">
+        <select id="nComm"><option value="">All committees</option></select>
+        <select id="nWho"><option value="">Tagging anyone</option></select>
+        <button class="primary" id="addNote" type="button">+ New note or question</button>
+      </div>
+      <div class="chips" id="nChips"></div>
+      <div id="threads"></div>
+      <p class="note" style="margin-top:10px">Post a question or a note, tag the people who should see it, and reply underneath. Mark a question resolved once it is answered. You can also start a note from any sponsor, foursome or task.</p>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>Open by committee</h2><ol class="lb" id="nByComm"></ol></div>
+    </aside>
+  </div>
+
   <div id="view-board" class="main view" hidden>
     <div>
       <h2>Board roster and contributions</h2>
@@ -354,20 +406,24 @@ tr.done td{opacity:.55}
     <label>Board connection<input id="connection" placeholder="e.g. a board member's cousin"></label>
     <label>Segment<select id="seg"><option>New prospect</option><option>Renew (2026)</option><option>Win back</option><option>Past raffle donor</option><option>In-kind</option></select></label>
     <label>Status<select id="status"></select></label>
+    <label>Priority<select id="priority"><option value="">Not set</option><option>High</option><option>Medium</option><option>Low</option></select></label>
     <label class="spon full">Sponsorship package<select id="level"></select><span id="lvlNote" class="hint"></span></label>
+    <label class="spon full" id="slotWrap" hidden>Which sponsorship within the package<select id="slot"></select><span id="slotNote" class="hint"></span></label>
+    <label class="spon full inline"><input type="checkbox" id="digital"> <span id="digitalLbl">Digital GPS ad add-on</span></label>
     <label class="spon">Amount asked ($)<input id="ask" type="number" min="0" step="50"></label>
     <label class="spon">Amount committed ($)<input id="committed" type="number" min="0" step="50" placeholder="fills from ask"></label>
     <label class="spon inline"><input type="checkbox" id="logo"> Logo received</label>
     <label class="spon inline"><input type="checkbox" id="thanks"> Thank-you sent</label>
     <label class="raf full" hidden>Item or experience<input id="item" placeholder="e.g. $50 gift card, round for four"></label>
-    <label class="raf" hidden>Basket or auction lot<input id="basket" list="basketList" autocomplete="off"></label>
+    <label class="raf" hidden>Basket or auction lot<select id="basketSel" data-pick="basketNew"></select><input id="basketNew" placeholder="Name the new basket or lot" hidden></label>
     <label class="raf" hidden>Estimated value ($)<input id="value" type="number" min="0" step="10"></label>
-    <label class="raf" hidden>Category<input id="cat" list="catList" autocomplete="off"></label>
+    <label class="raf" hidden>Category<select id="catSel" data-pick="catNew"></select><input id="catNew" placeholder="Name the new category" hidden></label>
     <label class="raf inline" hidden><input type="checkbox" id="thanksR"> Thank-you sent</label>
     <label>Last contacted<input id="last" type="date"></label>
     <label>Next follow-up<input id="next" type="date"></label>
     <label class="full">Notes<textarea id="notes" rows="3"></textarea></label>
   </div>
+  <div class="dnotes" data-for="prospects"></div>
   <p class="meta" id="dMeta"></p>
   <p id="err" class="warn" hidden></p>
   <div class="acts"><button type="button" class="del" id="delBtn" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="save">Save</button></div>
@@ -391,9 +447,11 @@ tr.done td{opacity:.55}
       <div class="pl"><input id="t_p4" placeholder="Player 4" aria-label="Player 4"><input id="t_h4" placeholder="Hcp" aria-label="Player 4 handicap" inputmode="decimal"></div>
     </div>
     <label class="tpaid">Fee ($)<input id="t_fee" type="number" min="0" step="50"></label>
+    <label class="inline"><input type="checkbox" id="t_partee"> <span id="parteeLbl">Par-Tee activity package</span></label>
     <label>Next follow-up<input id="t_next" type="date"></label>
     <label class="full">Notes (shirt sizes, dietary needs, cart pairings)<textarea id="t_notes" rows="2"></textarea></label>
   </div>
+  <div class="dnotes" data-for="teams"></div>
   <p class="meta" id="tMeta"></p>
   <p id="terr" class="warn" hidden></p>
   <div class="acts"><button type="button" class="del" id="tdel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="tsave">Save</button></div>
@@ -401,10 +459,12 @@ tr.done td{opacity:.55}
 
 <dialog id="pdlg"><form id="pfrm">
   <h2>Sponsorship packages</h2>
-  <p class="note">Edit as the board finalizes 2027 offerings. Quantity 0 means unlimited. Records keep their package name, so rename carefully.</p>
+  <p class="note">Quantity 0 means unlimited. "Sponsorships within" lists the named pieces of a package, one sold per slot (for example Cart and Golfer Gift). Records keep their package name, so rename carefully.</p>
+  <div class="pktools"><button type="button" id="pkFlyer">Load the 2027 flyer packages</button><span class="note" id="pkFlyerNote"></span></div>
   <div class="pkrow note"><span>Package</span><span>Price $</span><span>Qty</span><span>Foursomes</span><span></span></div>
   <div id="pkRows"></div>
   <button type="button" id="pkAdd">+ Add package</button>
+  <div class="histBox" id="convBox" hidden style="margin-top:14px"></div>
   <p id="perr" class="warn" hidden></p>
   <div class="acts"><button type="button" class="cancel">Cancel</button><button class="primary" type="submit">Save packages</button></div>
 </form></dialog>
@@ -414,24 +474,73 @@ tr.done td{opacity:.55}
   <div class="grid">
     <label class="full">Task or deliverable *<input id="k_title" required autocomplete="off"></label>
     <label>Committee<select id="k_committee"></select></label>
-    <label>Workstream<input id="k_stream" placeholder="e.g. Sponsor outreach"></label>
+    <label>Workstream<select id="k_streamSel" data-pick="k_streamNew"></select><input id="k_streamNew" placeholder="Name the new workstream" hidden></label>
     <label>Owner<select id="k_owner"></select></label>
+    <label>Co-owner<select id="k_owner2"></select></label>
     <label>Status<select id="k_status"></select></label>
+    <label>Priority<select id="k_priority"><option>High</option><option>Medium</option><option>Low</option></select></label>
     <label>Start date<input id="k_start" type="date"></label>
     <label>Due date<input id="k_due" type="date"></label>
-    <label>Priority<select id="k_priority"><option>High</option><option>Medium</option><option>Low</option></select></label>
     <label>Depends on<input id="k_deps" placeholder="e.g. Sponsor logos received"></label>
     <div class="full histBox" id="kLink" hidden></div>
     <label class="full">Notes and updates<textarea id="k_notes" rows="3"></textarea></label>
   </div>
+  <div class="dnotes" data-for="tasks"></div>
   <p class="meta" id="kMeta"></p>
   <p id="kerr" class="warn" hidden></p>
   <div class="acts"><button type="button" class="del" id="kdel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="ksave">Save</button></div>
 </form></dialog>
 
+<dialog id="pldlg"><form id="plfrm">
+  <h2>Plan and targets</h2>
+  <p class="note">Changes here update the goal, the four plan cards and the foursome math for everyone.</p>
+  <div class="grid plangrid">
+    <h3>Goal and targets</h3>
+    <label>Fundraising goal ($)<input id="pl_goal" type="number" min="0" step="500"></label>
+    <label>Sponsorship target ($)<input id="pl_t_sponsor" type="number" min="0" step="500"></label>
+    <label>Foursomes target ($)<input id="pl_t_teams" type="number" min="0" step="100"></label>
+    <label>Day-of fundraising target ($)<input id="pl_t_dayof" type="number" min="0" step="100"></label>
+    <label>Silent auction target ($)<input id="pl_t_auction" type="number" min="0" step="100"></label>
+    <label>Win-back target ($)<input id="pl_winbackTarget" type="number" min="0" step="500"></label>
+    <h3>Field and pricing</h3>
+    <label>Max players<input id="pl_maxPlayers" type="number" min="4" step="4"><span class="note" id="pl_capNote"></span></label>
+    <label>Foursome price ($)<input id="pl_teamPrice" type="number" min="0" step="50"></label>
+    <label>Partner add-on foursome ($)<input id="pl_addonPrice" type="number" min="0" step="50"></label>
+    <label>Par-Tee activity package ($)<input id="pl_parteePrice" type="number" min="0" step="10"></label>
+    <label>Digital GPS ad price ($)<input id="pl_digitalPrice" type="number" min="0" step="50"></label>
+    <label>Digital GPS ads available<input id="pl_digitalCap" type="number" min="0"></label>
+    <h3>Event</h3>
+    <label>Event name<input id="pl_eventName" placeholder="e.g. 7th Annual"></label>
+    <label>Event date<input id="pl_eventDate" type="date"></label>
+    <label class="full">Venue<input id="pl_venue"></label>
+    <h3>Notes under each card</h3>
+    <label class="full">Sponsorships<input id="pl_n_sponsor"></label>
+    <label class="full">Foursomes<input id="pl_n_teams"></label>
+    <label class="full">Day-of fundraising<input id="pl_n_dayof"></label>
+    <label class="full">Silent auction<input id="pl_n_auction"></label>
+    <label class="full">Note under package inventory<input id="pl_inventoryNote"></label>
+  </div>
+  <p class="note" id="pl_sum"></p>
+  <p id="plerr" class="warn" hidden></p>
+  <div class="acts"><button type="button" class="cancel">Cancel</button><button class="primary" type="submit">Save plan</button></div>
+</form></dialog>
+
+<dialog id="ndlg"><form id="nfrm">
+  <h2 id="nTitle">New note or question</h2>
+  <div class="grid">
+    <div class="full seg"><label><input type="radio" name="nkind" value="Question" checked> Question</label><label><input type="radio" name="nkind" value="Note"> Note</label></div>
+    <label class="full">Title *<input id="n_title" required autocomplete="off" placeholder="e.g. Do we need insurance for a hole-in-one prize?"></label>
+    <label class="full">Details<textarea id="n_body" rows="4" placeholder="Add context. Type @ and a name to tag someone, e.g. @Michelle"></textarea></label>
+    <label>Committee<select id="n_committee"></select></label>
+    <label>About (optional)<select id="n_link"></select></label>
+    <div class="full"><span class="note" style="font-weight:600">Tag people</span><div class="cpick" id="n_tags" style="margin-top:4px"></div></div>
+  </div>
+  <p class="meta" id="nMeta"></p>
+  <p id="nerr" class="warn" hidden></p>
+  <div class="acts"><button type="button" class="del" id="ndel" hidden>Delete</button><button type="button" class="cancel">Cancel</button><button class="primary" type="submit" id="nsave">Post</button></div>
+</form></dialog>
+
 <datalist id="owners"></datalist>
-<datalist id="basketList"></datalist>
-<datalist id="catList"></datalist>
 
 <script type="module" src="backend.js"></script>
 <script type="module">
@@ -445,18 +554,28 @@ const SEGS=['Renew (2026)','Win back','New prospect','Past raffle donor','In-kin
 const WON=new Set(['Committed','Received']);
 const OPEN=new Set(['Not started','Contacted','In conversation']);
 const DEF_PK=[
- {k:'Presenting',p:10000,n:1,f:2},{k:'Reception',p:5000,n:1,f:1},{k:'Cart',p:3500,n:1,f:1},{k:'Beverage',p:2500,n:1,f:1},
- {k:'Driving range',p:1500,n:1,f:1},{k:'Swag: Gold',p:1750,n:1,f:0},{k:'Swag: Silver',p:1250,n:1,f:0},{k:'Swag: Bronze',p:750,n:1,f:0},
- {k:'Bag',p:1500,n:1,f:0},{k:'Hole-in-one',p:1350,n:2,f:1},{k:'Contest',p:1350,n:2,f:1},{k:'Birdie',p:900,n:9,f:1},{k:'Hole',p:500,n:9,f:0}];
+ {k:'Premier Partner',p:5000,n:2,f:2,items:['Cart','Golfer Gift']},
+ {k:'Signature Partner',p:3500,n:3,f:1,items:['Beverage','Lunch','Towel']},
+ {k:'Tournament Partner',p:2000,n:4,f:1,items:['Golf Ball','Driving Range','Longest Drive','Closest to the Pin']},
+ {k:'Community Partner',p:1500,n:3,f:0,items:['Bag','Cooler','Tee']},
+ {k:'Birdie',p:1000,n:9,f:1},{k:'Hole',p:500,n:16,f:0}];
+// 2026 package names and the closest 2027 package (and named sponsorship, when there is one).
+// Presenting is left alone on purpose: the only past buyer gave $10,000 and the board decides that ask.
+const OLD2NEW={'Reception':['Premier Partner',''],'Cart':['Premier Partner','Cart'],'Beverage':['Signature Partner','Beverage'],'Driving range':['Tournament Partner','Driving Range'],
+ 'Contest':['Tournament Partner',''],'Hole-in-one':['Tournament Partner',''],'Swag: Gold':['Community Partner',''],'Swag: Silver':['Community Partner',''],'Swag: Bronze':['Community Partner',''],
+ 'Bag':['Community Partner','Bag'],'Birdie':['Birdie',''],'Hole':['Hole','']};
+const DEF_CATS=['Items or gift cards (local)','Items or gift cards (national)','Experiences','High end','Swag / golf goodies'];
+const PRI=['High','Medium','Low'],priRank=v=>({High:0,Medium:1,Low:2})[v]??3;
 const BASKETS=['Lucky 7 basket','Family Fun basket','Date Night basket','Golfer basket','Masters basket'];
 const LOTS=['Vacation rental','Alcohol wheelbarrow','Auction lot 3'];
-const DEF_CONF={title:'Golf Tournament Tracker',org:'',notes:{},inventoryNote:'',goal:60000,teamPrice:600,fieldCap:28,eventDate:'',eventName:'',venue:'',
+const DEF_CONF={title:'Golf Tournament Tracker',org:'',notes:{},inventoryNote:'',goal:60000,teamPrice:800,maxPlayers:100,addonPrice:500,parteePrice:150,digitalPrice:500,digitalCap:10,eventDate:'',eventName:'',venue:'',
   targets:{sponsor:40000,teams:7200,dayof:9800,auction:3000},actual:{dayof:0,auction:0},winbackTarget:6000};
 const today=new Date().toISOString().slice(0,10);
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const slotLab=(i,cap)=>cap<=36?`${Math.floor(i/2)+1}${i%2?'B':'A'}`:String(i+1);
+const HOLES=Array.from({length:36},(_,i)=>`${Math.floor(i/2)+1}${i%2?'B':'A'}`);
+const capT=()=>Math.max(1,Math.floor((+conf.maxPlayers||100)/4));
 let rows=[],teams=[],members=[],col=null,tcol=null,mcol=null,cfg=null,pkdoc=null,conf=structuredClone(DEF_CONF),PK=DEF_PK.slice();
-let tasks=[],miles=[],comm={list:[],coordinator:''},kcol=null,mscol=null,cdoc=null,kEditing=null,kStatusF='',commF='',kDelArmed=false;
+let notes=[],ncol=null,tasks=[],miles=[],comm={list:[],coordinator:''},kcol=null,mscol=null,cdoc=null,kEditing=null,kStatusF='',commF='',kDelArmed=false;
 const KSTAT=['Not Started','In Progress','Waiting','On Hold','Complete'];
 const DEF_COMM=['Sponsorship','Raffle & Silent Auction','Marketing & Communications','Golfer Experience','Volunteer & Athlete Engagement'];
 let editing=null,tEditing=null,statusF='',segF='',rStatusF='',delArmed=false,tDelArmed=false,limS=60,limR=60,curTab='sponsors';
@@ -470,6 +589,10 @@ const isSpon=r=>r.type==='Sponsorship';
 const committedOf=r=>+r.committed||+r.ask||0;
 const amountOf=r=>isSpon(r)?(WON.has(r.status)?committedOf(r):(+r.ask||0)):(+r.value||0);
 const tierSold=k=>rows.filter(r=>isSpon(r)&&r.level===k&&WON.has(r.status)).length;
+const isPartner=k=>/Partner$/.test(k||'');
+const slotTaken=(k,it,exceptId)=>rows.find(r=>isSpon(r)&&r.level===k&&r.slot===it&&WON.has(r.status)&&r.id!==exceptId);
+const digitalSold=()=>rows.filter(r=>isSpon(r)&&r.digital&&WON.has(r.status)).length;
+const parteeTeams=()=>teams.filter(t=>t.partee&&t.status!=='Declined'&&(teamWon(t)||t.kind==='Sponsor foursome'));
 const tierPend=k=>rows.filter(r=>isSpon(r)&&r.level===k&&r.status==='In conversation').length;
 const paidTeam=t=>t.kind!=='Sponsor foursome';
 const teamWon=t=>t.status==='Committed'||t.status==='Paid';
@@ -484,10 +607,11 @@ function stats(){
   const renewAll=spon.filter(r=>r.seg==='Renew (2026)');
   const tC=pt.filter(teamWon).reduce((a,t)=>a+(+t.fee||0),0);
   const open=spon.filter(r=>OPEN.has(r.status)&&r.status!=='Not started').reduce((a,r)=>a+(+r.ask||0),0);
-  const dayof=+conf.actual?.dayof||0,auction=+conf.actual?.auction||0;
+  const parteeN=parteeTeams().length,parteeV=parteeN*(+conf.parteePrice||0);
+  const dayof=(+conf.actual?.dayof||0)+parteeV,auction=+conf.actual?.auction||0;
   const sf=sponsorSlots().reduce((a,x)=>a+x.f,0),pf=pt.filter(teamWon).length,qf=pt.filter(t=>t.status==='Prospect').length;
-  const top=won.filter(r=>r.level==='Presenting'||r.level==='Reception');
-  return {sC,tC,dayof,auction,committed:sC+tC+dayof+auction,open,sf,pf,qf,
+  const top=won.filter(r=>isPartner(r.level));
+  return {parteeN,parteeV,sC,tC,dayof,auction,committed:sC+tC+dayof+auction,open,sf,pf,qf,
     renewC:bySeg('Renew (2026)'),renewBase:renewAll.reduce((a,r)=>a+(+r.ask||0),0),renewN:renewAll.length,renewWon:renewAll.filter(r=>WON.has(r.status)).length,
     wbC:bySeg('Win back'),newC:bySeg('New prospect')+bySeg('Past raffle donor')+bySeg('In-kind'),topC:top.reduce((a,r)=>a+committedOf(r),0),topN:top.length,
     received:spon.filter(r=>r.status==='Received').reduce((a,r)=>a+committedOf(r),0)+pt.filter(t=>t.status==='Paid').reduce((a,t)=>a+(+t.fee||0),0)};
@@ -519,18 +643,18 @@ const ro=new ResizeObserver(draw);ro.observe(fig);
 
 function bar(v,t,p=0){const a=t?Math.min(100,100*v/t):0,b=t?Math.min(100-a,100*p/t):0;return `<div class="track"><i style="width:${a}%"></i><i class="p" style="width:${b}%"></i></div>`}
 function renderPlan(){
-  const s=stats(),tg=conf.targets||DEF_CONF.targets,cap=conf.fieldCap||28,price=+conf.teamPrice||0;
+  const s=stats(),tg=conf.targets||DEF_CONF.targets,cap=capT(),price=+conf.teamPrice||0,partnerN=PK.filter(t=>isPartner(t.k)).reduce((a,t)=>a+(t.n||0),0);
   const sold=s.sf+s.pf,openSpots=Math.max(0,cap-s.sf-s.pf),teamNeed=price?Math.ceil(tg.teams/price):0;
   const items=rows.filter(r=>!isSpon(r)&&WON.has(r.status)),auctionItems=items.filter(r=>r.type==='Silent auction');
   const days=conf.eventDate?Math.ceil((new Date(conf.eventDate+'T12:00:00')-new Date(today+'T12:00:00'))/864e5):0;
   $('#appTitle').textContent=conf.title||DEF_CONF.title;document.title=conf.title||DEF_CONF.title;$('#orgLine').textContent=conf.org?conf.org+'.':'';
   $('#eventLine').textContent=[conf.eventName,conf.eventDate&&new Date(conf.eventDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),conf.venue,days>0&&`${days} days out`].filter(Boolean).join(' · ');
   const cards=[
-   {h:'Sponsorships',v:s.sC,t:tg.sponsor,list:[[`Renewals, ${s.renewWon} of ${s.renewN} back`,`${money(s.renewC)} / ${money(s.renewBase)}`],[`Presenting or Reception sold (${s.topN})`,money(s.topC)],['Win-backs',`${money(s.wbC)} / ${money(conf.winbackTarget||6000)}`],['New sponsors',money(s.newC)]],foot:conf.notes?.sponsor||''},
+   {h:'Sponsorships',v:s.sC,t:tg.sponsor,list:[[`Renewals, ${s.renewWon} of ${s.renewN} back`,`${money(s.renewC)} / ${money(s.renewBase)}`],[`Partner packages sold (${s.topN}${partnerN?' of '+partnerN:''})`,money(s.topC)],['Win-backs',`${money(s.wbC)} / ${money(conf.winbackTarget||6000)}`],['New sponsors',money(s.newC)]],foot:conf.notes?.sponsor||''},
    {h:'Foursomes',v:s.tC,t:tg.teams,list:[['Paid teams committed',`${s.pf}${teamNeed?` / ${teamNeed}`:''}`],['Price per team',price?money(price):'not set'],['Open spots in field',`${openSpots} of ${cap}`]],foot:conf.notes?.teams||''},
-   {h:'Day-of fundraising',v:s.dayof,t:tg.dayof,input:'dayof',list:[['Activity holes, Bottle Bonanza, raffle tickets',''],['Activity cards pre-sold before the event','']],foot:conf.notes?.dayof||''},
+   {h:'Day-of fundraising',v:s.dayof,t:tg.dayof,input:'dayof',inputLbl:'Other day-of raised $',list:[[`Par-Tee packages pre-sold at ${money(conf.parteePrice||0)}`,`${s.parteeN} · ${money(s.parteeV)}`],['Activity holes, Bottle Bonanza, raffle tickets','']],foot:conf.notes?.dayof||''},
    {h:'Silent auction',v:s.auction,t:tg.auction,input:'auction',list:[['Lots secured',`${auctionItems.length} of 3`],['Raffle and basket items secured',String(items.length-auctionItems.length)]],foot:conf.notes?.auction||''}];
-  $('#plan').innerHTML=cards.map(c=>`<div class="card"><div class="row"><h3>${c.h}</h3><span class="of">target ${money(c.t)}</span></div><div class="row"><span class="num">${money(c.v)}</span><span class="of">${c.t?Math.round(100*c.v/c.t):0}%</span></div>${bar(c.v,c.t)}<ul>${c.list.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>${c.input?`<label>Raised so far $ <input type="number" min="0" step="50" data-act="${c.input}" value="${+conf.actual?.[c.input]||''}"></label>`:''}${c.foot?`<p>${esc(c.foot)}</p>`:''}</div>`).join('');
+  $('#plan').innerHTML=cards.map(c=>`<div class="card"><div class="row"><h3>${c.h}</h3><span class="of">target ${money(c.t)}</span></div><div class="row"><span class="num">${money(c.v)}</span><span class="of">${c.t?Math.round(100*c.v/c.t):0}%</span></div>${bar(c.v,c.t)}<ul>${c.list.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>${c.input?`<label>${esc(c.inputLbl||'Raised so far $')} <input type="number" min="0" step="50" data-act="${c.input}" value="${+conf.actual?.[c.input]||''}"></label>`:''}${c.foot?`<p>${esc(c.foot)}</p>`:''}</div>`).join('');
   const sum=Object.values(tg).reduce((a,b)=>a+(+b||0),0);
   $('#planNote').textContent=`Targets add up to ${money(sum)}${sum!==conf.goal?`, which is ${money(Math.abs(conf.goal-sum))} ${sum<conf.goal?'short of':'over'} the goal`:''}. Received so far: ${money(s.received)}.`;
 }
@@ -542,7 +666,11 @@ const ownerNames=()=>[...new Set([...members.map(m=>m.name),...tasks.map(t=>t.ow
 const ownerSel=(r,attr)=>`<select ${attr}="${esc(r.id)}" class="${r.owner?'':'un'}" aria-label="Board member"><option value="">Unassigned</option>${ownerNames().map(o=>`<option${o===r.owner?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const statusSel=r=>`<select data-st="${esc(r.id)}" aria-label="Status">${STATUSES.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`;
 function ownerMatch(r,o){return !o||(o==='__un'?!r.owner:r.owner===o)}
-function sorter(k){return {life:(a,b)=>(+b.lifetime||0)-(+a.lifetime||0)||a.company.localeCompare(b.company),company:(a,b)=>a.company.localeCompare(b.company),amount:(a,b)=>amountOf(b)-amountOf(a),updated:(a,b)=>(b.updatedAt||0)-(a.updatedAt||0),follow:(a,b)=>(a.next||'9999').localeCompare(b.next||'9999')||a.company.localeCompare(b.company)}[k]}
+function kOwnerMatch(t,o){return !o||(o==='__un'?!t.owner&&!t.owner2:t.owner===o||t.owner2===o)}
+const priTag=r=>r.priority==='High'?'<span class="tag hi">High priority</span>':r.priority==='Medium'?'<span class="tag line">Medium priority</span>':r.priority==='Low'?'<span class="tag lo">Low priority</span>':'';
+const priSel=r=>`<select data-pri="${esc(r.id)}" class="pri ${esc(r.priority||'')}" aria-label="Priority"><option value="">Priority: not set</option>${PRI.map(p=>`<option value="${p}"${p===r.priority?' selected':''}>Priority: ${p}</option>`).join('')}</select>`;
+const priMatch=(r,v)=>!v||(v==='__none'?!r.priority:r.priority===v);
+function sorter(k){return {life:(a,b)=>(+b.lifetime||0)-(+a.lifetime||0)||a.company.localeCompare(b.company),company:(a,b)=>a.company.localeCompare(b.company),amount:(a,b)=>amountOf(b)-amountOf(a),updated:(a,b)=>(b.updatedAt||0)-(a.updatedAt||0),pri:(a,b)=>priRank(a.priority)-priRank(b.priority)||(+b.lifetime||0)-(+a.lifetime||0)||a.company.localeCompare(b.company),follow:(a,b)=>(a.next||'9999').localeCompare(b.next||'9999')||a.company.localeCompare(b.company)}[k]}
 const playsToo=r=>teams.some(t=>t.sponsorId===r.id||norm(t.name)===norm(r.company));
 
 function renderSponsors(){
@@ -552,32 +680,34 @@ function renderSponsors(){
   const base=spon.filter(r=>!segF||(segF==='__un'?!r.owner:(r.seg||'New prospect')===segF));
   const counts={};base.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
   $('#chips').innerHTML=[['','Any status',base.length],...STATUSES.map(s=>[s,s,counts[s]||0]),['late','Overdue',base.filter(isLate).length]].map(([v,l,n])=>`<button type="button" class="chip" data-s="${esc(v)}" aria-pressed="${statusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
-  const q=norm($('#q').value),o=$('#fOwner').value;
-  const list=base.filter(r=>ownerMatch(r,o)&&(!statusF||(statusF==='late'?isLate(r):r.status===statusF))&&(!q||norm([r.company,r.contact,r.email,r.notes,r.owner,r.level,r.connection].join(' ')).includes(q))).sort(sorter($('#sort').value));
+  const q=norm($('#q').value),o=$('#fOwner').value,pv=$('#fPri').value;
+  const list=base.filter(r=>ownerMatch(r,o)&&priMatch(r,pv)&&(!statusF||(statusF==='late'?isLate(r):r.status===statusF))&&(!q||norm([r.company,r.contact,r.email,r.notes,r.owner,r.level,r.connection].join(' ')).includes(q))).sort(sorter($('#sort').value));
   $('#empty').hidden=spon.length>0;
   $('#rows').innerHTML=list.slice(0,limS).map(r=>`<tr data-id="${esc(r.id)}">
-    <td data-l="Company"><div><b>${esc(r.company)}</b><br><span class="tag${r.seg==='Win back'?' sand':r.seg==='Renew (2026)'?'':' line'}">${esc(r.seg||'New prospect')}</span>${r.level?`<span class="tag line">${esc(r.level)}</span>`:''}${playsToo(r)?'<span class="tag">Playing</span>':''}${r.lifetime?`<small class="hist">${money(r.lifetime)} lifetime · ${esc(histText(r.history))}</small>`:''}</div></td>
+    <td data-l="Company"><div><b>${esc(r.company)}</b><br><span class="tag${r.seg==='Win back'?' sand':r.seg==='Renew (2026)'?'':' line'}">${esc(r.seg||'New prospect')}</span>${priTag(r)}${r.level?`<span class="tag line">${esc(r.level)}${r.slot?': '+esc(r.slot):''}</span>`:''}${r.digital?'<span class="tag line">Digital ad</span>':''}${playsToo(r)?'<span class="tag">Playing</span>':''}${r.lifetime?`<small class="hist">${money(r.lifetime)} lifetime · ${esc(histText(r.history))}</small>`:''}</div></td>
     <td data-l="Contact"><div>${esc(r.contact||'—')}${r.connection?`<small>Connection: ${esc(r.connection)}</small>`:''}${r.email?`<small>${esc(r.email)}</small>`:''}${r.phone?`<small>${esc(r.phone)}</small>`:''}</div></td>
     <td data-l="Board member">${ownerSel(r,'data-ow')}</td>
-    <td data-l="Status">${statusSel(r)}</td>
+    <td data-l="Status"><div class="cellsel">${statusSel(r)}${priSel(r)}</div></td>
     <td data-l="Amount" class="amt">${amountOf(r)?money(amountOf(r)):'—'}<small>${WON.has(r.status)?'committed':r.ask?'ask':''}${WON.has(r.status)?` · logo ${r.logo?'✓':'needed'}`:''}</small></td>
     <td data-l="Follow up" class="${isLate(r)?'late':''}" style="white-space:nowrap">${esc(r.next||'—')}</td></tr>`).join('');
   if(spon.length&&!list.length)$('#rows').innerHTML='<tr><td colspan="6" class="note">Nothing matches these filters.</td></tr>';
   $('#moreS').hidden=list.length<=limS;$('#moreS').textContent=`Show ${Math.min(60,list.length-limS)} more of ${list.length-limS}`;
   const tt=T();
-  $('#inv').innerHTML=PK.map(t=>{const s=tierSold(t.k),p=tierPend(t.k),n=t.n||0,left=n-s;return `<div class="nm">${esc(t.k)}<small>${money(t.p)}${t.f?` · ${t.f} foursome${t.f>1?'s':''}`:''}</small></div><div class="st${n&&left<0?' over':n&&left===0?' out':''}">${!n?`${s} sold`:left<0?`${s} of ${n}, oversold`:left===0?'Sold out':`${s} of ${n}`}</div><div class="meter">${n?`<i style="width:${100*Math.min(s,n)/n}%"></i><i class="p" style="width:${100*Math.min(p,Math.max(0,n-s))/n}%"></i>`:''}</div>`}).join('');
-  const all=PK.reduce((a,t)=>a+t.p*(t.n||0),0),demand=k=>spon.filter(r=>r.level===k&&r.seg!=='New prospect').length;
+  const invRow=(name,price,f,s,p,n,its)=>{const left=n-s;return `<div class="nm">${esc(name)}<small>${money(price)}${f?` · ${f} foursome${f>1?'s':''}`:''}</small></div><div class="st${n&&left<0?' over':n&&left===0?' out':''}">${!n?`${s} sold`:left<0?`${s} of ${n}, oversold`:left===0?'Sold out':`${s} of ${n}`}</div><div class="meter">${n?`<i style="width:${100*Math.min(s,n)/n}%"></i><i class="p" style="width:${100*Math.min(p,Math.max(0,n-s))/n}%"></i>`:''}</div>${its||''}`};
+  const dCap=+conf.digitalCap||0;
+  $('#inv').innerHTML=PK.map(t=>invRow(t.k,t.p,t.f,tierSold(t.k),tierPend(t.k),t.n||0,t.items?.length?`<div class="its">${t.items.map(it=>{const w=slotTaken(t.k,it);return w?`<b>${esc(it)}</b>: ${esc(w.company)}`:`${esc(it)}: open`}).join(' · ')}</div>`:'')).join('')+(dCap?invRow('Digital GPS ad add-on',conf.digitalPrice||0,0,digitalSold(),rows.filter(r=>isSpon(r)&&r.digital&&r.status==='In conversation').length,dCap,''):'');
+  const all=PK.reduce((a,t)=>a+t.p*(t.n||0),0)+dCap*(+conf.digitalPrice||0),demand=k=>spon.filter(r=>r.level===k&&r.seg!=='New prospect').length;
   const tight=PK.filter(t=>t.n&&demand(t.k)>t.n).map(t=>`${t.k} (${demand(t.k)} past buyers for ${t.n})`);
   $('#invTot').textContent=`Selling every package raises ${money(all)}.${conf.inventoryNote?' '+conf.inventoryNote:''}${tight.length?` More past buyers than slots: ${tight.join(', ')}.`:''}`;
 }
 
+const basketNames=()=>[...new Set([...BASKETS,...rows.filter(r=>!isSpon(r)).map(r=>r.basket).filter(Boolean).filter(b=>!LOTS.includes(b))])];
+const catNames=()=>[...new Set([...DEF_CATS,...rows.filter(r=>!isSpon(r)).map(r=>r.cat).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
 function renderRaffle(){
   const items=rows.filter(r=>!isSpon(r));
   const cats=[...new Set(items.map(r=>r.cat).filter(Boolean))].sort();
   const cc=$('#rCat').value;$('#rCat').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option${c===cc?' selected':''}>${esc(c)}</option>`).join('');
-  $('#catList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
-  const bnames=[...new Set([...BASKETS,...items.map(r=>r.basket).filter(Boolean).filter(b=>!LOTS.includes(b))])];
-  $('#basketList').innerHTML=[...bnames,...LOTS].map(b=>`<option value="${esc(b)}">`).join('');
+  const bnames=basketNames();
   const inB=b=>items.filter(r=>r.basket===b&&r.status!=='Declined');
   const nMem=members.length,scr=members.filter(m=>m.scratch).length,bot=members.filter(m=>m.bottle).length;
   const card=(b,auction)=>{const l=inB(b),won=l.filter(r=>WON.has(r.status)),v=won.reduce((a,r)=>a+(+r.value||0),0);
@@ -586,21 +716,21 @@ function renderRaffle(){
   $('#baskets').innerHTML=bnames.map(b=>card(b,false)).join('')+LOTS.map(b=>card(b,true)).join('');
   const counts={};items.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
   $('#rChips').innerHTML=[['','Any status',items.length],...STATUSES.map(s=>[s,s,counts[s]||0]),['__un','Unassigned',items.filter(r=>!r.owner).length]].map(([v,l,n])=>`<button type="button" class="chip" data-rs="${esc(v)}" aria-pressed="${rStatusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
-  const q=norm($('#rq').value),t=$('#rType').value,o=$('#rOwner').value;
-  const list=items.filter(r=>(!t||r.type===t)&&(!cc||r.cat===cc)&&ownerMatch(r,o)&&(!rStatusF||(rStatusF==='__un'?!r.owner:r.status===rStatusF))&&(!q||norm([r.company,r.item,r.basket,r.cat,r.contact,r.notes].join(' ')).includes(q))).sort((a,b)=>(a.seg==='Past raffle donor'?0:1)-(b.seg==='Past raffle donor'?0:1)||a.company.localeCompare(b.company));
+  const q=norm($('#rq').value),t=$('#rType').value,o=$('#rOwner').value,pv=$('#rPri').value;
+  const list=items.filter(r=>(!t||r.type===t)&&(!cc||r.cat===cc)&&ownerMatch(r,o)&&priMatch(r,pv)&&(!rStatusF||(rStatusF==='__un'?!r.owner:r.status===rStatusF))&&(!q||norm([r.company,r.item,r.basket,r.cat,r.contact,r.notes].join(' ')).includes(q))).sort((a,b)=>priRank(a.priority)-priRank(b.priority)||(a.seg==='Past raffle donor'?0:1)-(b.seg==='Past raffle donor'?0:1)||a.company.localeCompare(b.company));
   $('#rrows').innerHTML=list.slice(0,limR).map(r=>`<tr data-id="${esc(r.id)}">
-    <td data-l="Donor"><div><b>${esc(r.company)}</b><br><span class="tag${r.type==='Silent auction'?' sand':' line'}">${esc(r.type)}</span>${r.cat?`<span class="tag line">${esc(r.cat)}</span>`:''}${r.basket?`<span class="tag">${esc(r.basket)}</span>`:''}</div></td>
+    <td data-l="Donor"><div><b>${esc(r.company)}</b><br><span class="tag${r.type==='Silent auction'?' sand':' line'}">${esc(r.type)}</span>${priTag(r)}${r.cat?`<span class="tag line">${esc(r.cat)}</span>`:''}${r.basket?`<span class="tag">${esc(r.basket)}</span>`:''}</div></td>
     <td data-l="Contact"><div>${esc(r.contact||'—')}${r.address?`<small>${esc(r.address)}</small>`:''}</div></td>
     <td data-l="Board member">${ownerSel(r,'data-ow')}</td>
-    <td data-l="Status">${statusSel(r)}</td>
+    <td data-l="Status"><div class="cellsel">${statusSel(r)}${priSel(r)}</div></td>
     <td data-l="Item" class="amt">${r.value?money(r.value):'—'}<small>${esc(r.item||'')}</small></td>
     <td data-l="Follow up" class="${isLate(r)?'late':''}" style="white-space:nowrap">${esc(r.next||'—')}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Nothing matches these filters.</td></tr>';
   $('#moreR').hidden=list.length<=limR;$('#moreR').textContent=`Show ${Math.min(60,list.length-limR)} more of ${list.length-limR}`;
 }
 
 function renderTeams(){
-  const s=stats(),cap=conf.fieldCap||28;
-  const labs=Array.from({length:cap},(_,i)=>slotLab(i,cap)),at={};
+  const s=stats(),cap=capT();
+  const labs=HOLES,at={};
   teams.filter(t=>t.status!=='Declined'&&t.start).forEach(t=>{if(labs.includes(t.start)&&!at[t.start])at[t.start]=t});
   const cls=t=>t.kind==='Sponsor foursome'?'s':teamWon(t)?'p':'q';
   const asg=Object.values(at);let rem={s:Math.max(0,s.sf-asg.filter(t=>cls(t)==='s').length),p:Math.max(0,s.pf-asg.filter(t=>cls(t)==='p').length),q:Math.max(0,s.qf-asg.filter(t=>cls(t)==='q').length)};
@@ -614,7 +744,7 @@ function renderTeams(){
   const spon=id=>rows.find(r=>r.id===id);
   const alsoSp=t=>t.sponsorId?spon(t.sponsorId):rows.find(r=>isSpon(r)&&norm(r.company)===norm(t.name));
   $('#trows').innerHTML=list.map(t=>{const n=[t.captain,t.p2,t.p3,t.p4].filter(Boolean),sp=alsoSp(t);return `<tr data-id="${esc(t.id)}">
-    <td data-l="Team"><div><b>${esc(t.name)}</b><br><span class="tag">${t.kind==='Sponsor foursome'?'Sponsor foursome':'Paid team'}</span>${t.start?`<span class="tag">Starts ${esc(t.start)}</span>`:''}${sp&&t.kind!=='Sponsor foursome'?`<span class="tag sand">Also ${esc(sp.level||'sponsor')}</span>`:''}</div></td>
+    <td data-l="Team"><div><b>${esc(t.name)}</b><br><span class="tag">${t.kind==='Sponsor foursome'?'Sponsor foursome':'Paid team'}</span>${t.start?`<span class="tag">Starts ${esc(t.start)}</span>`:''}${t.partee?'<span class="tag line">Par-Tee</span>':''}${sp&&t.kind!=='Sponsor foursome'?`<span class="tag sand">Also ${esc(sp.level||'sponsor')}</span>`:''}</div></td>
     <td data-l="Captain"><div>${esc(t.captain||'—')}${t.email?`<small>${esc(t.email)}</small>`:''}${t.phone?`<small>${esc(t.phone)}</small>`:''}</div></td>
     <td data-l="Players"><div>${n.length}/4${n.length<4?' <span class="tag need">roster</span>':''}<small>${esc([[t.p2,t.h2],[t.p3,t.h3],[t.p4,t.h4]].filter(x=>x[0]).map(([nm,h])=>h?`${nm} (${h})`:nm).join(', '))}</small></div></td>
     <td data-l="Board member">${esc(t.owner||'Unassigned')}</td>
@@ -622,7 +752,9 @@ function renderTeams(){
     <td data-l="Fee" class="amt">${paidTeam(t)?(t.fee?money(t.fee):'—'):'Included'}${tLate(t)?`<small class="late">follow up ${esc(t.next)}</small>`:''}</td></tr>`}).join('')+
     ph.map(r=>`<tr class="ph" data-new="${esc(r.id)}"><td data-l="Team"><div>${esc(r.company)}<br><span class="tag need">${esc(r.level)} foursome, add roster</span></div></td><td data-l="Captain">—</td><td data-l="Players">0/4</td><td data-l="Board member">${esc(r.owner||'Unassigned')}</td><td data-l="Status">Included</td><td data-l="Fee" class="amt">Included</td></tr>`).join('');
   const rost=teams.filter(t=>t.status!=='Declined'&&(teamWon(t)||t.kind==='Sponsor foursome')),full=rost.filter(t=>[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length===4).length;
-  $('#fieldSum').innerHTML=[['Field size',cap],['Sponsor foursomes owed',s.sf],['Paid teams committed',s.pf],['Open spots to sell',Math.max(0,cap-s.sf-s.pf)],['Full rosters entered',`${full} of ${s.sf+s.pf}`],['Team revenue committed',money(s.tC)],conf.teamPrice?['If every open spot sells',money(Math.max(0,cap-s.sf-s.pf)*conf.teamPrice)]:['Foursome price','not set']].map(([a,b])=>`<div class="nm">${esc(a)}</div><div class="st">${esc(b)}</div>`).join('');
+  const maxSf=PK.reduce((a,t)=>a+(t.n||0)*(t.f||0),0);
+  $('#capNote').textContent=`= ${cap} teams`;
+  $('#fieldSum').innerHTML=[['Field size',`${cap} teams (${conf.maxPlayers||100} players)`],['Sponsor foursomes if every package sells',`${maxSf} of ${cap}`],['Sponsor foursomes owed',s.sf],['Paid teams committed',s.pf],['Open spots to sell',Math.max(0,cap-s.sf-s.pf)],['Full rosters entered',`${full} of ${s.sf+s.pf}`],['Team revenue committed',money(s.tC)],['Par-Tee packages',`${s.parteeN} · ${money(s.parteeV)}`],conf.teamPrice?['If every open spot sells',money(Math.max(0,cap-s.sf-s.pf)*conf.teamPrice)]:['Foursome price','not set']].map(([a,b])=>`<div class="nm">${esc(a)}</div><div class="st">${esc(b)}</div>`).join('');
   const need=[...ph.map(r=>({id:null,nid:r.id,name:r.company,owner:r.owner,why:'no roster yet'})),...rost.filter(t=>[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length<4).map(t=>({id:t.id,name:t.name,owner:t.owner,why:`${[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length}/4 players`}))];
   $('#need').innerHTML=need.length?need.slice(0,15).map(x=>`<li ${x.id?`data-id="${esc(x.id)}"`:`data-new="${esc(x.nid)}"`} style="cursor:pointer"><span class="r">!</span><span>${esc(x.name)}<small>${esc(x.owner||'Unassigned')}, ${esc(x.why)}</small></span><span></span></li>`).join(''):'<li class="note" style="display:block">Every committed team has four players.</li>';
 }
@@ -657,7 +789,7 @@ function linked(tid){
   const rost=teams.filter(t=>t.status!=='Declined'&&(teamWon(t)||t.kind==='Sponsor foursome')),full=rost.filter(t=>[t.captain,t.p2,t.p3,t.p4].filter(Boolean).length===4).length;
   const logos=`Logos received: ${won.filter(r=>r.logo).length} of ${won.length} committed sponsors.`;
   return ({
-    'T-002':`Presenting or Reception sold: ${s.topN}.`,
+    'T-002':`Partner packages sold: ${s.topN}.`,
     'T-004':`2026 renewals: ${ren.filter(r=>r.status!=='Not started').length} of ${ren.length} contacted, ${s.renewWon} committed.`,
     'T-005':`Renewal and win-back prospects with a board member: ${pri.filter(r=>r.owner).length} of ${pri.length}.`,
     'T-007':`Sponsor asks in progress: ${spon.filter(r=>r.status==='Contacted'||r.status==='In conversation').length}. Overdue follow-ups: ${rows.filter(isLate).length}.`,
@@ -669,8 +801,8 @@ function linked(tid){
     'T-016':`Raffle and in-kind donors: ${items.filter(r=>WON.has(r.status)).length} secured of ${items.length} on the list.`,
     'T-017':`Done in this tracker: the raffle, auction and in-kind tab is the donation log (${items.length} records).`,
     'T-023':`Raffle and auction items secured: ${items.filter(r=>WON.has(r.status)).length}.`,
-    'T-043':`Field cap here is ${conf.fieldCap||28} teams (${(conf.fieldCap||28)*4} players). Check it against the food plan.`,
-    'T-049':`Field cap ${conf.fieldCap||28} teams at ${conf.teamPrice?money(conf.teamPrice):'no price set'}. ${s.sf+s.pf} spots committed.`,
+    'T-043':`Field cap here is ${capT()} teams (${conf.maxPlayers||100} players). Check it against the food plan.`,
+    'T-049':`Field cap ${capT()} teams at ${conf.teamPrice?money(conf.teamPrice):'no price set'}. ${s.sf+s.pf} spots committed.`,
     'T-050':`Past golfers and teams on the foursomes tab: ${teams.filter(t=>t.status==='Prospect').length} still prospects.`,
     'T-056':`Full rosters entered: ${full} of ${rost.length} committed teams.`,
     'T-058':`Full rosters entered: ${full} of ${rost.length}. Course roster CSV is on the foursomes tab.`
@@ -687,46 +819,61 @@ function renderTasks(){
     return `<button type="button" class="comm" data-cm="${esc(c)}" aria-pressed="${commF===c}"><h3>${esc(c)}</h3><span class="ppl">${ppl.length?ppl.map(n=>esc(n)+(n===lead?' (lead)':'')).join(', '):'No members yet'}</span>${bar(d,l.length)}<span class="cnt"><span><b>${d}</b>/${l.length} done</span>${late?`<span class="late">${late} overdue</span>`:''}</span></button>`}).join('');
   const base=tasks.filter(t=>!commF||t.committee===commF);
   const soonL=base.filter(t=>!kDone(t)&&t.due&&t.due>=today&&t.due<=addDays(today,14));
-  $('#kpis').innerHTML=[[base.length,'tasks'+(commF?' in '+commF:'')],[base.filter(kDone).length,'complete'],[base.filter(t=>t.status==='In Progress').length,'in progress'],[base.filter(t=>t.status==='Waiting').length,'waiting'],[base.filter(kLate).length,'overdue',1],[base.filter(t=>!t.owner&&!kDone(t)).length,'no owner',1]].map(([n,l,b])=>`<div class="${b&&n?'bad':''}"><span class="num">${n}</span><span>${esc(l)}</span></div>`).join('');
+  $('#kpis').innerHTML=[[base.length,'tasks'+(commF?' in '+commF:'')],[base.filter(kDone).length,'complete'],[base.filter(t=>t.status==='In Progress').length,'in progress'],[base.filter(t=>t.status==='Waiting').length,'waiting'],[base.filter(kLate).length,'overdue',1],[base.filter(t=>!t.owner&&!t.owner2&&!kDone(t)).length,'no owner',1]].map(([n,l,b])=>`<div class="${b&&n?'bad':''}"><span class="num">${n}</span><span>${esc(l)}</span></div>`).join('');
   const cnt={};base.forEach(t=>cnt[t.status]=(cnt[t.status]||0)+1);
-  $('#kChips').innerHTML=[['','Open',base.filter(t=>!kDone(t)).length],['__all','All',base.length],...KSTAT.map(s=>[s,s,cnt[s]||0]),['late','Overdue',base.filter(kLate).length],['__un','No owner',base.filter(t=>!t.owner&&!kDone(t)).length]].map(([v,l,n])=>`<button type="button" class="chip" data-ks="${esc(v)}" aria-pressed="${kStatusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
+  $('#kChips').innerHTML=[['','Open',base.filter(t=>!kDone(t)).length],['__all','All',base.length],...KSTAT.map(s=>[s,s,cnt[s]||0]),['late','Overdue',base.filter(kLate).length],['__un','No owner',base.filter(t=>!t.owner&&!t.owner2&&!kDone(t)).length]].map(([v,l,n])=>`<button type="button" class="chip" data-ks="${esc(v)}" aria-pressed="${kStatusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
   const q=norm($('#kq').value),o=$('#kOwner').value,pr={High:0,Medium:1,Low:2};
   const so={due:(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.tid.localeCompare(b.tid),id:(a,b)=>a.tid.localeCompare(b.tid),pri:(a,b)=>(pr[a.priority]??3)-(pr[b.priority]??3)||(a.due||'9999').localeCompare(b.due||'9999')}[$('#kSort').value];
-  const list=base.filter(t=>ownerMatch(t,o)&&(kStatusF==='__all'||(kStatusF===''?!kDone(t):kStatusF==='late'?kLate(t):kStatusF==='__un'?!t.owner&&!kDone(t):t.status===kStatusF))&&(!q||norm([t.tid,t.title,t.stream,t.notes,t.deps,t.owner].join(' ')).includes(q))).sort(so);
+  const list=base.filter(t=>kOwnerMatch(t,o)&&(kStatusF==='__all'||(kStatusF===''?!kDone(t):kStatusF==='late'?kLate(t):kStatusF==='__un'?!t.owner&&!t.owner2&&!kDone(t):t.status===kStatusF))&&(!q||norm([t.tid,t.title,t.stream,t.notes,t.deps,t.owner,t.owner2].join(' ')).includes(q))).sort(so);
   $('#krows').innerHTML=list.map(t=>{const lk=linked(t.tid);return `<tr data-k="${esc(t.id)}" class="${kDone(t)?'done':''}">
     <td data-l="Task"><div><b>${esc(t.title)}</b><small>${esc(t.tid)} · ${esc(t.stream||'')} · <span class="pr-${esc(t.priority)}">${esc(t.priority||'')}</span>${t.deps?` · after: ${esc(t.deps)}`:''}</small>${lk?`<span class="linked">From the tracker: ${esc(lk)}</span>`:''}</div></td>
     <td data-l="Committee"><div>${esc(t.committee||'—')}</div></td>
-    <td data-l="Owner"><select data-ko="${esc(t.id)}" class="${t.owner?'':'un'}" aria-label="Owner">${ownerOptions(t.committee,t.owner)}</select></td>
+    <td data-l="Owner"><div><select data-ko="${esc(t.id)}" class="${t.owner?'':'un'}" aria-label="Owner">${ownerOptions(t.committee,t.owner)}</select>${t.owner2?`<small>Co-owner: ${esc(t.owner2)}</small>`:''}</div></td>
     <td data-l="Status"><select data-kst="${esc(t.id)}" aria-label="Status">${KSTAT.map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('')}</select></td>
     <td data-l="Due" class="${kLate(t)?'late':''}" style="white-space:nowrap">${shortDate(t.due)}</td></tr>`}).join('')||`<tr><td colspan="5" class="note">${tasks.length?'Nothing matches these filters.':'No tasks yet.'}</td></tr>`;
   const ms=miles.slice().sort((a,b)=>a.date.localeCompare(b.date));
   $('#ms').innerHTML=ms.map(m=>`<li class="${m.date<today?'past':''}"><span class="r">${shortDate(m.date)}</span><span>${esc(m.title)}<small>${esc(m.lead)}</small></span><input type="checkbox" data-mid2="${esc(m.id)}" ${m.done?'checked':''} aria-label="Milestone done"></li>`).join('')||'<li class="note" style="display:block">No milestones yet.</li>';
   const soonAll=tasks.filter(t=>!kDone(t)&&t.due&&t.due<=addDays(today,14)&&(!commF||t.committee===commF)).sort((a,b)=>a.due.localeCompare(b.due));
-  $('#soon').innerHTML=soonAll.length?soonAll.slice(0,12).map(t=>`<li data-k="${esc(t.id)}" style="cursor:pointer"><span class="r ${kLate(t)?'late':''}">${kLate(t)?'!':'·'}</span><span>${esc(t.title)}<small>${esc(t.owner||'No owner')}, ${esc(t.committee)}</small></span><span class="r ${kLate(t)?'late':''}">${shortDate(t.due)}</span></li>`).join(''):'<li class="note" style="display:block">Nothing due in the next two weeks.</li>';
+  $('#soon').innerHTML=soonAll.length?soonAll.slice(0,12).map(t=>`<li data-k="${esc(t.id)}" style="cursor:pointer"><span class="r ${kLate(t)?'late':''}">${kLate(t)?'!':'·'}</span><span>${esc(t.title)}<small>${esc([t.owner,t.owner2].filter(Boolean).join(' + ')||'No owner')}, ${esc(t.committee)}</small></span><span class="r ${kLate(t)?'late':''}">${shortDate(t.due)}</span></li>`).join(''):'<li class="note" style="display:block">Nothing due in the next two weeks.</li>';
 }
 $('#comms').addEventListener('click',e=>{const b=e.target.closest('.comm');if(!b)return;commF=commF===b.dataset.cm?'':b.dataset.cm;render()});
 $('#kChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;kStatusF=b.dataset.ks;render()});
 ['#kq','#kOwner','#kSort'].forEach(x=>$(x).addEventListener('input',render));
-$('#krows').addEventListener('change',async e=>{if(!kcol)return;const id=e.target.dataset.kst||e.target.dataset.ko;if(!id)return;const d=e.target.dataset.kst?{status:e.target.value}:{owner:e.target.value};d.updatedAt=Date.now();try{await kcol.doc(id).update(d)}catch(x){showBanner(failMsg)}});
+$('#krows').addEventListener('change',async e=>{if(!kcol||e.target.dataset.pick)return;const id=e.target.dataset.kst||e.target.dataset.ko;if(!id)return;const d=e.target.dataset.kst?{status:e.target.value}:{owner:e.target.value};d.updatedAt=Date.now();try{await kcol.doc(id).update(d)}catch(x){showBanner(failMsg)}});
 for(const el of ['#krows','#soon'])$(el).addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('[data-k]');if(tr)openTask(tasks.find(t=>t.id===tr.dataset.k))});
 $('#ms').addEventListener('change',async e=>{const id=e.target.dataset.mid2;if(!id||!mscol)return;try{await mscol.doc(id).update({done:e.target.checked})}catch(x){showBanner(failMsg)}});
-const KF=['title','committee','stream','owner','status','start','due','priority','deps','notes'];
+const KF=['title','committee','owner','owner2','status','start','due','priority','deps','notes'];
 const kdlg=$('#kdlg');
 function openTask(t){
   kEditing=t||null;kDelArmed=false;$('#kdel').textContent='Delete';
   const c=t?.committee||commF||'';
   $('#k_committee').innerHTML='<option value="">No committee</option>'+commNames().map(n=>`<option${n===c?' selected':''}>${esc(n)}</option>`).join('');
-  $('#k_owner').innerHTML=ownerOptions(c,t?.owner||'');
-  KF.forEach(k=>{if(k!=='committee'&&k!=='owner')$('#k_'+k).value=t?(t[k]??''):''});
+  $('#k_owner').innerHTML=ownerOptions(c,t?.owner||'');$('#k_owner2').innerHTML=ownerOptions(c,t?.owner2||'');
+  streamOptions(c,t?.stream||'');
+  KF.forEach(k=>{if(!['committee','owner','owner2'].includes(k))$('#k_'+k).value=t?(t[k]??''):''});
   if(!t){$('#k_status').value='Not Started';$('#k_priority').value='Medium'}
   $('#kTitle').textContent=t?`Edit ${t.tid}`:'Add task';
   const lk=t&&linked(t.tid);$('#kLink').hidden=!lk;if(lk)$('#kLink').textContent='From the tracker: '+lk;
-  $('#kdel').hidden=!t;$('#kerr').hidden=true;$('#kMeta').textContent=metaOf(t);kdlg.showModal();
+  $('#kdel').hidden=!t;$('#kerr').hidden=true;$('#kMeta').textContent=metaOf(t);noteStrip('tasks',t);kdlg.showModal();
 }
-$('#k_committee').addEventListener('change',()=>{$('#k_owner').innerHTML=ownerOptions($('#k_committee').value,$('#k_owner').value)});
+$('#k_committee').addEventListener('change',()=>{const c=$('#k_committee').value;$('#k_owner').innerHTML=ownerOptions(c,$('#k_owner').value);$('#k_owner2').innerHTML=ownerOptions(c,$('#k_owner2').value);streamOptions(c,pickVal($('#k_streamSel'),$('#k_streamNew')))});
+function fillPick(sel,inp,groups,cur,noneLabel){
+  const all=groups.flatMap(g=>g[1]),o=v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`;
+  sel.innerHTML=`<option value="">${esc(noneLabel||'None')}</option>`+groups.filter(g=>g[1].length).map(([l,list])=>l?`<optgroup label="${esc(l)}">${list.map(o).join('')}</optgroup>`:list.map(o).join('')).join('')+(cur&&!all.includes(cur)?o(cur):'')+'<option value="__new">Other (type a new one)…</option>';
+  sel.value=cur||'';inp.value='';inp.hidden=true;
+}
+const pickVal=(sel,inp)=>sel.value==='__new'?inp.value.trim():sel.value;
+document.addEventListener('change',e=>{const id=e.target.dataset?.pick;if(!id)return;const inp=document.getElementById(id);inp.hidden=e.target.value!=='__new';if(!inp.hidden)inp.focus()});
+function streamOptions(c,cur){
+  const all=[...new Set(tasks.map(t=>t.stream).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const mine=c?[...new Set(tasks.filter(t=>t.committee===c).map(t=>t.stream).filter(Boolean))].sort((a,b)=>a.localeCompare(b)):[];
+  fillPick($('#k_streamSel'),$('#k_streamNew'),mine.length?[[c,mine],['Other committees',all.filter(x=>!mine.includes(x))]]:[['',all]],cur,'No workstream');
+}
 $('#addTask').addEventListener('click',()=>openTask());
 $('#kfrm').addEventListener('submit',async e=>{e.preventDefault();if(!kcol){$('#kerr').textContent='Shared storage is not connected, so this cannot be saved.';$('#kerr').hidden=false;return}
-  const d={updatedAt:Date.now()};KF.forEach(k=>d[k]=String($('#k_'+k).value).trim());if(!d.title)return;
+  const d={updatedAt:Date.now()};KF.forEach(k=>d[k]=String($('#k_'+k).value).trim());d.stream=pickVal($('#k_streamSel'),$('#k_streamNew'));if(!d.title)return;
+  if($('#k_streamSel').value==='__new'&&!d.stream){$('#kerr').textContent='Type a name for the new workstream, or pick one from the list.';$('#kerr').hidden=false;return}
+  if(d.owner2&&d.owner2===d.owner)d.owner2='';
   $('#ksave').disabled=true;
   try{if(kEditing){const {id,...prev}=kEditing;await kcol.doc(id).set({...prev,...d})}else{const n=Math.max(0,...tasks.map(t=>+String(t.tid).replace(/\D/g,'')||0))+1;d.tid='T-'+String(n).padStart(3,'0');d.createdAt=Date.now();await kcol.doc(d.tid).set(d)}kdlg.close()}
   catch(x){$('#kerr').textContent='Save failed. Check your connection, or ask an admin to confirm your access.';$('#kerr').hidden=false}
@@ -737,9 +884,10 @@ $('#kdel').addEventListener('click',async()=>{if(!kDelArmed){kDelArmed=true;$('#
 /* activity log */
 let acts=[],limA=100,seenAt=0;
 try{seenAt=+localStorage.getItem('actSeen')||0}catch(e){}
-const AREA={prospects:'Sponsors and donors',teams:'Foursomes',tasks:'Tasks',members:'Board',milestones:'Milestones',config:'Settings',allow:'Access',import:'Import',system:'System'};
-const FL={company:'Company',contact:'Contact',ctitle:'Contact title',email:'Email',phone:'Phone',address:'Address',owner:'Owner',connection:'Connection',seg:'Segment',status:'Status',level:'Package',ask:'Ask',committed:'Committed',logo:'Logo received',thanks:'Thank-you sent',item:'Item',basket:'Basket or lot',value:'Value',cat:'Category',last:'Last contacted',next:'Next follow-up',notes:'Notes',type:'Type',name:'Name',captain:'Player 1',p2:'Player 2',p3:'Player 3',p4:'Player 4',h1:'Player 1 hcp',h2:'Player 2 hcp',h3:'Player 3 hcp',h4:'Player 4 hcp',fee:'Fee',start:'Starting hole',kind:'Kind',sponsorId:'Sponsor',title:'Title',committee:'Committee',stream:'Workstream',due:'Due',priority:'Priority',deps:'Depends on',scratch:'Scratch-offs',bottle:'Bottle',committees:'Committees',role:'Role',done:'Done',date:'Date',goal:'Goal',teamPrice:'Foursome price',fieldCap:'Field size','actual.dayof':'Day-of raised','actual.auction':'Auction raised',list:'Packages',records:'Records'};
-const fieldName=f=>FL[f]||(f.startsWith('targets.')?'Target, '+f.slice(8):f.startsWith('history.')?'Giving history '+f.slice(8):f);
+const AREA={notes:'Discussion',prospects:'Sponsors and donors',teams:'Foursomes',tasks:'Tasks',members:'Board',milestones:'Milestones',config:'Settings',allow:'Access',import:'Import',system:'System'};
+const FL={company:'Company',contact:'Contact',ctitle:'Contact title',email:'Email',phone:'Phone',address:'Address',owner:'Owner',connection:'Connection',seg:'Segment',status:'Status',level:'Package',ask:'Ask',committed:'Committed',logo:'Logo received',thanks:'Thank-you sent',item:'Item',basket:'Basket or lot',value:'Value',cat:'Category',last:'Last contacted',next:'Next follow-up',notes:'Notes',type:'Type',name:'Name',captain:'Player 1',p2:'Player 2',p3:'Player 3',p4:'Player 4',h1:'Player 1 hcp',h2:'Player 2 hcp',h3:'Player 3 hcp',h4:'Player 4 hcp',fee:'Fee',start:'Starting hole',kind:'Kind',sponsorId:'Sponsor',title:'Title',committee:'Committee',stream:'Workstream',due:'Due',priority:'Priority',deps:'Depends on',scratch:'Scratch-offs',bottle:'Bottle',committees:'Committees',role:'Role',done:'Done',date:'Date',goal:'Goal',teamPrice:'Foursome price',fieldCap:'Field size',maxPlayers:'Max players',addonPrice:'Partner add-on price',parteePrice:'Par-Tee price',digitalPrice:'Digital ad price',digitalCap:'Digital ads available',winbackTarget:'Win-back target',inventoryNote:'Inventory note',eventName:'Event name',eventDate:'Event date',venue:'Venue',owner2:'Co-owner',slot:'Sponsorship',digital:'Digital GPS ad',partee:'Par-Tee package',ntype:'Type',body:'Details',text:'Reply',tags:'Tagged',linkLabel:'About',resolvedByName:'Resolved by','actual.dayof':'Day-of raised','actual.auction':'Auction raised',list:'Packages',records:'Records'};
+const HIDEF=new Set(['resolvedBy','resolvedAt','link','kind','parent','parentTitle','by','byName']);
+const fieldName=f=>FL[f]||(f.startsWith('notes.')?'Card note, '+f.slice(6):f.startsWith('targets.')?'Target, '+f.slice(8):f.startsWith('history.')?'Giving history '+f.slice(8):f);
 const fmtWhen=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
 const metaOf=r=>r&&(r.updatedByName||r.updatedBy)?`Last edited by ${r.updatedByName||r.updatedBy}${r.updatedAt?' · '+fmtWhen(r.updatedAt):''}`:'';
 const meEmail=()=>window.backend?.me?.email||'';
@@ -756,8 +904,8 @@ function renderActivity(){
   const list=acts.filter(a=>(!cw||a.by===cw)&&(!ca||a.col===ca)&&(!mine||a.by!==meEmail())&&(!q||norm([a.label,a.byName,a.action,...(a.changes||[]).flatMap(c=>[fieldName(c.f),c.from,c.to])].join(' ')).includes(q)));
   let last='';
   $('#feed').innerHTML=list.slice(0,limA).map(a=>{const d=dayLabel(a.at),h=d!==last?`<h3>${esc(d)}</h3>`:'';last=d;
-    const ch=(a.changes||[]).map(c=>`<li><b>${esc(fieldName(c.f))}</b>: ${c.from?`<s>${esc(c.from)}</s> → `:''}${c.to?esc(c.to):'<i>cleared</i>'}</li>`).join('');
-    const canOpen=['prospects','teams','tasks'].includes(a.col)&&a.action!=='deleted';
+    const ch=(a.changes||[]).filter(c=>!HIDEF.has(c.f)).map(c=>`<li><b>${esc(fieldName(c.f))}</b>: ${c.from?`<s>${esc(c.from)}</s> → `:''}${c.to?esc(c.to):'<i>cleared</i>'}</li>`).join('');
+    const canOpen=['prospects','teams','tasks','notes'].includes(a.col)&&a.action!=='deleted';
     return `${h}<li class="ev" data-a="${esc(a.id)}"><div class="who"><b>${esc(a.byName||a.by)}</b><span>${esc(new Date(a.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}${a.at>seenAt&&a.by!==meEmail()?' · <span class="late">new</span>':''}</span></div><div class="what"><span class="verb ${esc(a.action)}">${esc(a.action[0].toUpperCase()+a.action.slice(1))}</span> ${canOpen?`<a data-open>${esc(a.label)}</a>`:`<b>${esc(a.label)}</b>`} <span class="tag line">${esc(AREA[a.col]||a.col)}</span>${ch?`<ul>${ch}</ul>`:''}${a.action==='deleted'&&a.before?'<button type="button" class="restore" data-restore>Restore</button>':''}</div></li>`}).join('')||`<li class="note" style="padding:24px 0">${acts.length?'Nothing matches these filters.':'No changes logged yet. Every edit from now on shows up here.'}</li>`;
   $('#moreA').hidden=list.length<=limA;$('#moreA').textContent=`Show ${Math.min(100,list.length-limA)} more`;
   const wk=Date.now()-7*864e5,by={};acts.filter(a=>a.at>wk).forEach(a=>{const b=by[a.by]||(by[a.by]={n:0,name:a.byName||a.by});b.n++});
@@ -771,15 +919,16 @@ $('#feed').addEventListener('click',async e=>{
     if(a.col==='prospects'){const r=rows.find(x=>x.id===a.docId);if(r)openForm(r);else showBanner('That record no longer exists.')}
     if(a.col==='teams'){const t=teams.find(x=>x.id===a.docId);if(t)openTeam(t);else showBanner('That foursome no longer exists.')}
     if(a.col==='tasks'){const t=tasks.find(x=>x.id===a.docId);if(t)openTask(t);else showBanner('That task no longer exists.')}
+    if(a.col==='notes')goThread(a.docId);
   }
   const rb=e.target.closest('[data-restore]');
   if(rb&&a.before){if(rb.dataset.armed!=='1'){rb.dataset.armed='1';rb.textContent='Click again to restore';return}
     try{const db=await window.backend.use('db');await db.collection(a.col).doc(a.docId).set({...a.before,updatedAt:Date.now()});rb.textContent='Restored';rb.disabled=true}catch(x){showBanner(failMsg)}}
 });
 
-function render(){draw();renderPlan();renderBoard();renderSponsors();renderRaffle();renderTeams();renderTasks();renderActivity()}
+function render(){draw();renderPlan();renderBoard();renderSponsors();renderRaffle();renderTeams();renderTasks();renderNotes();renderActivity()}
 
-function setTab(t){if(!['sponsors','raffle','foursomes','tasks','board','activity'].includes(t))t='sponsors';curTab=t;if(t==='activity')markSeen();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t))}
+function setTab(t){if(!['sponsors','raffle','foursomes','tasks','notes','board','activity'].includes(t))t='sponsors';curTab=t;if(t==='activity')markSeen();if(t==='notes')markNotesSeen();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t))}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab;setTab(b.dataset.tab)}));
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));setTab(location.hash.slice(1));
 
@@ -788,11 +937,12 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('#rChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;rStatusF=b.dataset.rs;limR=60;render()});
 $('#moreS').addEventListener('click',()=>{limS+=60;render()});
 $('#moreR').addEventListener('click',()=>{limR+=60;render()});
-['#q','#fOwner','#sort','#tq','#tKind','#rq','#rType','#rCat','#rOwner'].forEach(s=>$(s).addEventListener('input',()=>{limS=limR=60;render()}));
+['#q','#fOwner','#fPri','#sort','#tq','#tKind','#rq','#rType','#rCat','#rOwner','#rPri'].forEach(s=>$(s).addEventListener('input',()=>{limS=limR=60;render()}));
 const failMsg='Could not save that change. Check your connection, or ask an admin to confirm your access.';
 for(const tb of ['#rows','#rrows']){
-  $(tb).addEventListener('change',async e=>{if(!col)return;const st=e.target.dataset.st,ow=e.target.dataset.ow;
-    try{if(st){const r=rows.find(x=>x.id===st),d={status:e.target.value,updatedAt:Date.now()};if(WON.has(d.status)&&!r.committed&&r.ask&&isSpon(r))d.committed=r.ask;await col.doc(st).update(d)}
+  $(tb).addEventListener('change',async e=>{if(!col)return;const st=e.target.dataset.st,ow=e.target.dataset.ow,pr=e.target.dataset.pri;
+    try{if(pr){await col.doc(pr).update({priority:e.target.value,updatedAt:Date.now()})}
+        else if(st){const r=rows.find(x=>x.id===st),d={status:e.target.value,updatedAt:Date.now()};if(WON.has(d.status)&&!r.committed&&r.ask&&isSpon(r))d.committed=r.ask;await col.doc(st).update(d)}
         else if(ow){await col.doc(ow).update({owner:e.target.value,updatedAt:Date.now()})}}catch(err){showBanner(failMsg)}});
   $(tb).addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('tr[data-id]');if(tr)openForm(rows.find(r=>r.id===tr.dataset.id))});
 }
@@ -808,7 +958,7 @@ $('#mrows').addEventListener('change',async e=>{const c=e.target.dataset.mc;if(c
 $('#mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-mdel]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirm';return}try{await mcol.doc(b.closest('tr').dataset.mid).delete()}catch(x){showBanner(failMsg)}});
 
 /* record form */
-const F=['company','contact','ctitle','email','phone','address','owner','connection','seg','status','level','ask','committed','item','basket','value','cat','last','next','notes'];
+const F=['company','contact','ctitle','email','phone','address','owner','connection','seg','status','priority','level','ask','committed','item','value','last','next','notes'];
 const dlg=$('#dlg');
 const typeNow=()=>document.querySelector('input[name=type]:checked').value;
 function setType(t){const sp=t==='Sponsorship';document.querySelectorAll('.spon').forEach(e=>e.hidden=!sp);document.querySelectorAll('.raf').forEach(e=>e.hidden=sp)}
@@ -818,6 +968,16 @@ function levelOptions(cur){
   $('#level').innerHTML='<option value="">Not chosen yet</option>'+PK.map(t=>{const own=editing&&editing.level===t.k&&WON.has(editing.status)?1:0,left=t.n?t.n-tierSold(t.k)+own:null;return `<option value="${esc(t.k)}">${esc(t.k)}${t.p?` · ${money(t.p)}`:''}${t.f?` · ${t.f} foursome${t.f>1?'s':''}`:''}${left===null?'':left<=0?' · SOLD OUT':` · ${left} left`}</option>`}).join('')+(cur&&!tt[cur]?`<option value="${esc(cur)}">${esc(cur)} (old package)</option>`:'');
   $('#level').value=cur||'';
 }
+function slotOptions(cur){
+  const t=T()[$('#level').value],w=$('#slotWrap');w.hidden=!t?.items?.length;
+  if(w.hidden){$('#slot').innerHTML='';$('#slotNote').textContent='';return}
+  $('#slot').innerHTML='<option value="">Not chosen yet</option>'+t.items.map(it=>{const x=slotTaken(t.k,it,editing?.id);return `<option value="${esc(it)}">${esc(it)}${x?' · taken by '+esc(x.company):''}</option>`}).join('')+(cur&&!t.items.includes(cur)?`<option value="${esc(cur)}">${esc(cur)}</option>`:'');
+  $('#slot').value=cur||'';slotNote();
+}
+function slotNote(){const t=T()[$('#level').value],it=$('#slot').value,x=t&&it&&slotTaken(t.k,it,editing?.id),n=$('#slotNote');n.className=x?'warn':'hint';n.textContent=x?`${x.company} already has the ${it} sponsorship. Each one sells once.`:''}
+$('#slot').addEventListener('change',slotNote);
+function digitalLabel(){const dCap=+conf.digitalCap||0,left=dCap-digitalSold()+(editing?.digital&&WON.has(editing.status)?1:0);$('#digitalLbl').textContent=`Digital GPS ad add-on (${money(conf.digitalPrice||0)}${dCap?`, ${Math.max(0,left)} of ${dCap} left`:''})`}
+$('#digital').addEventListener('change',()=>{const a=$('#ask'),pr=+conf.digitalPrice||0;if(!pr||a.value==='')return;a.value=Math.max(0,+a.value+($('#digital').checked?pr:-pr))});
 function levelNote(){
   const t=T()[$('#level').value],n=$('#lvlNote');
   if(!t||!t.n){n.textContent='';return}
@@ -826,20 +986,23 @@ function levelNote(){
   n.textContent=left<=0?`All ${t.n} ${t.k} packages are already committed. Check with the chair before selling another.`:`${left} of ${t.n} still available${t.f?`. Includes ${t.f} foursome${t.f>1?'s':''}, which shows on the Foursomes tab once committed.`:'.'}`;
 }
 let prevPrice=null;
-$('#level').addEventListener('change',()=>{const t=T()[$('#level').value];const a=$('#ask');if(t&&t.p&&(a.value===''||+a.value===prevPrice))a.value=t.p;prevPrice=t?.p??null;levelNote()});
+$('#level').addEventListener('change',()=>{const t=T()[$('#level').value];const a=$('#ask'),dp=$('#digital').checked?(+conf.digitalPrice||0):0;if(t&&t.p&&(a.value===''||+a.value===prevPrice||+a.value===prevPrice+dp))a.value=t.p+dp;prevPrice=t?.p??null;levelNote();slotOptions('')});
 function openForm(r,typeDefault){
   editing=r||null;delArmed=false;$('#delBtn').textContent='Delete';
   const t=r?.type||typeDefault||'Sponsorship';
   $('#dlgTitle').textContent=r?'Edit '+r.company:(t==='Sponsorship'?'Add sponsor':'Add donor');
   levelOptions(r?.level||'');
   F.forEach(k=>{if(k!=='level')$('#'+k).value=r?(r[k]??''):''});
+  slotOptions(r?.slot||'');$('#digital').checked=!!r?.digital;digitalLabel();
+  fillPick($('#basketSel'),$('#basketNew'),[['Raffle baskets',basketNames()],['Silent auction lots',LOTS]],r?.basket||'','No basket yet');
+  fillPick($('#catSel'),$('#catNew'),[['',catNames()]],r?.cat||'','No category');
   $('#logo').checked=!!r?.logo;$('#thanks').checked=$('#thanksR').checked=!!r?.thanks;
   if(!r){$('#status').value='Not started';$('#seg').value='New prospect';try{$('#owner').value=localStorage.getItem('sotOwner')||''}catch(e){}}
   prevPrice=T()[r?.level]?.p??null;
   document.querySelector(`input[name=type][value="${t}"]`).checked=true;setType(t);
   const hb=$('#histBox');hb.hidden=!(r&&(r.lifetime||histText(r.history)));if(!hb.hidden)hb.textContent=`Giving history: ${histText(r.history)||'none'}. Lifetime ${money(r.lifetime)}.`;
   $('#delBtn').hidden=!r;$('#err').hidden=true;checkDupe();levelNote();
-  $('#dMeta').textContent=metaOf(r);
+  $('#dMeta').textContent=metaOf(r);noteStrip('prospects',r);
   dlg.showModal();
 }
 function checkDupe(){
@@ -854,6 +1017,8 @@ $('#frm').addEventListener('submit',async e=>{
   e.preventDefault();if(!col){$('#err').textContent='Shared storage is not connected, so this cannot be saved.';$('#err').hidden=false;return}
   const d={type:typeNow(),updatedAt:Date.now()};
   F.forEach(k=>{const v=String($('#'+k).value).trim();d[k]=['ask','committed','value'].includes(k)?(v===''?null:+v):v});
+  d.basket=pickVal($('#basketSel'),$('#basketNew'));d.cat=pickVal($('#catSel'),$('#catNew'));
+  d.slot=d.type==='Sponsorship'&&!$('#slotWrap').hidden?$('#slot').value:'';d.digital=d.type==='Sponsorship'&&$('#digital').checked;
   d.logo=$('#logo').checked;d.thanks=d.type==='Sponsorship'?$('#thanks').checked:$('#thanksR').checked;
   if(!d.company)return;
   if(WON.has(d.status)&&d.committed==null&&d.ask&&d.type==='Sponsorship')d.committed=d.ask;
@@ -870,25 +1035,46 @@ $('#delBtn').addEventListener('click',async()=>{
 
 /* packages */
 const pdlg=$('#pdlg');
-const pkRow=t=>`<div class="pkrow"><input value="${esc(t.k)}" aria-label="Package name"><input type="number" min="0" step="50" value="${t.p}" aria-label="Price"><input type="number" min="0" value="${t.n}" aria-label="Quantity"><input type="number" min="0" max="4" value="${t.f}" aria-label="Foursomes included"><button type="button" data-rm aria-label="Remove">✕</button></div>`;
-$('#editPk').addEventListener('click',()=>{$('#pkRows').innerHTML=PK.map(pkRow).join('');$('#perr').hidden=true;pdlg.showModal()});
+const pkRow=t=>`<div class="pkrow"><input value="${esc(t.k)}" aria-label="Package name"><input type="number" min="0" step="50" value="${t.p}" aria-label="Price"><input type="number" min="0" value="${t.n}" aria-label="Quantity"><input type="number" min="0" max="4" value="${t.f}" aria-label="Foursomes included"><button type="button" data-rm aria-label="Remove">✕</button><input class="its" value="${esc((t.items||[]).join(', '))}" placeholder="Sponsorships within, comma separated (optional)" aria-label="Sponsorships within this package"></div>`;
+const toConvert=()=>rows.filter(r=>isSpon(r)&&OLD2NEW[r.level]&&!WON.has(r.status)&&T()[OLD2NEW[r.level][0]]&&(OLD2NEW[r.level][0]!==r.level||+r.ask!==T()[r.level].p));
+function convBox(){
+  const b=$('#convBox'),list=toConvert(),admin=!!window.backend?.me?.admin;
+  b.hidden=!list.length||!admin;if(b.hidden)return;
+  const by={};list.forEach(r=>{const k=r.level+' → '+OLD2NEW[r.level][0]+(OLD2NEW[r.level][1]?': '+OLD2NEW[r.level][1]:'');by[k]=(by[k]||0)+1});
+  b.innerHTML=`<b>${list.length} open prospects still use 2026 package names.</b> Convert them to the closest 2027 package and price: ${Object.entries(by).map(([k,n])=>`${esc(k)} (${n})`).join(', ')}. Committed records and Presenting are not touched. Giving history stays as is, and every change is logged. <div style="margin-top:8px"><button type="button" id="convGo">Convert ${list.length} prospects</button> <span id="convMsg"></span></div>`;
+}
+$('#editPk').addEventListener('click',()=>{$('#pkRows').innerHTML=PK.map(pkRow).join('');$('#perr').hidden=true;$('#pkFlyerNote').textContent='';convBox();pdlg.showModal()});
+$('#pkFlyer').addEventListener('click',()=>{$('#pkRows').innerHTML=DEF_PK.map(pkRow).join('');$('#pkFlyerNote').textContent='Loaded. Save packages to apply.'});
+$('#convBox').addEventListener('click',async e=>{
+  const b=e.target.closest('#convGo');if(!b||!col)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Click again to convert';return}
+  b.disabled=true;const list=toConvert();let n=0,fail=0;
+  for(const r of list){const [lv,sl]=OLD2NEW[r.level],t=T()[lv];
+    try{await col.doc(r.id).update({level:lv,slot:sl,ask:t.p+(r.digital?(+conf.digitalPrice||0):0),updatedAt:Date.now()});n++}catch(x){fail++}
+    $('#convMsg').textContent=`${n} of ${list.length} done${fail?`, ${fail} failed`:''}`}
+  $('#convMsg').textContent=`Converted ${n} prospects${fail?`, ${fail} failed. Try again.`:'.'}`;
+});
 $('#pkAdd').addEventListener('click',()=>$('#pkRows').insertAdjacentHTML('beforeend',pkRow({k:'',p:0,n:1,f:0})));
 $('#pkRows').addEventListener('click',e=>{if(e.target.closest('[data-rm]'))e.target.closest('.pkrow').remove()});
 $('#pfrm').addEventListener('submit',async e=>{e.preventDefault();
-  const list=[...document.querySelectorAll('#pkRows .pkrow')].map(r=>{const i=r.querySelectorAll('input');return {k:i[0].value.trim(),p:+i[1].value||0,n:+i[2].value||0,f:+i[3].value||0}}).filter(t=>t.k);
+  const list=[...document.querySelectorAll('#pkRows .pkrow')].map(r=>{const i=r.querySelectorAll('input'),items=i[4].value.split(',').map(x=>x.trim()).filter(Boolean);return {k:i[0].value.trim(),p:+i[1].value||0,n:+i[2].value||0,f:+i[3].value||0,...(items.length?{items}:{})}}).filter(t=>t.k);
   if(!pkdoc){$('#perr').textContent='Shared storage is not connected.';$('#perr').hidden=false;return}
   try{await pkdoc.set({list});pdlg.close()}catch(x){$('#perr').textContent=failMsg;$('#perr').hidden=false}});
 
 /* team form */
 const TF=['name','owner','captain','email','phone','status','p2','p3','p4','fee','next','notes','start','h1','h2','h3','h4'];
+const partnerOf=name=>{const n=norm(name);return n.length>2&&rows.find(r=>isSpon(r)&&WON.has(r.status)&&isPartner(r.level)&&norm(r.company)===n)};
 const tdlg=$('#tdlg');
 const kindNow=()=>document.querySelector('input[name=kind]:checked').value;
 function setKind(k){$('.tsp').hidden=k!=='Sponsor foursome';$('.tpaid').hidden=k==='Sponsor foursome'}
 document.querySelectorAll('input[name=kind]').forEach(i=>i.addEventListener('change',()=>{setKind(i.value);if(i.value==='Paid team'&&!$('#t_fee').value&&conf.teamPrice)$('#t_fee').value=conf.teamPrice}));
 $('#t_sponsor').addEventListener('change',()=>{const r=rows.find(x=>x.id===$('#t_sponsor').value);if(r){if(!$('#t_name').value)$('#t_name').value=r.company;if(!$('#t_owner').value)$('#t_owner').value=r.owner||'';if(!$('#t_captain').value)$('#t_captain').value=r.contact||'';if(!$('#t_email').value)$('#t_email').value=r.email||''}});
-function alsoCheck(){const n=norm($('#t_name').value),el=$('#tAlso');const sp=n.length>2&&kindNow()==='Paid team'&&rows.find(r=>isSpon(r)&&norm(r.company)===n);el.hidden=!sp;if(sp)el.textContent=`${sp.company} is also on the sponsor list (${sp.status}, ${sp.owner||'unassigned'}).`}
+function alsoCheck(){const n=norm($('#t_name').value),el=$('#tAlso');const sp=n.length>2&&kindNow()==='Paid team'&&rows.find(r=>isSpon(r)&&norm(r.company)===n);el.hidden=!sp;if(!sp)return;
+  const pa=partnerOf($('#t_name').value),fee=$('#t_fee');
+  el.textContent=`${sp.company} is also on the sponsor list (${sp.status}, ${sp.owner||'unassigned'}).`+(pa&&conf.addonPrice?` As a ${pa.level}, an extra foursome is ${money(conf.addonPrice)}.`:'');
+  if(pa&&conf.addonPrice&&!tEditing&&(fee.value===''||+fee.value===+conf.teamPrice))fee.value=conf.addonPrice}
 $('#t_name').addEventListener('input',alsoCheck);
-function startOptions(t){const cap=conf.fieldCap||28;$('#t_start').innerHTML='<option value="">Not assigned yet</option>'+Array.from({length:cap},(_,i)=>{const l=slotLab(i,cap),o=teams.find(x=>x.start===l&&x.status!=='Declined'&&x.id!==t?.id);return `<option value="${l}">${l}${o?' · taken by '+esc(o.name):''}</option>`}).join('')}
+function startOptions(t){$('#t_start').innerHTML='<option value="">Not assigned yet</option>'+HOLES.map(l=>{const o=teams.find(x=>x.start===l&&x.status!=='Declined'&&x.id!==t?.id);return `<option value="${l}">${l}${o?' · taken by '+esc(o.name):''}</option>`}).join('')}
 function startCheck(){const v=$('#t_start').value,o=v&&teams.find(x=>x.start===v&&x.status!=='Declined'&&x.id!==tEditing?.id),w=$('#startWarn');w.hidden=!o;if(o)w.textContent=`${o.name} already starts on ${v}.`}
 $('#t_start').addEventListener('change',startCheck);
 function openTeam(t,sponsorId){
@@ -896,7 +1082,7 @@ function openTeam(t,sponsorId){
   const sp=sponsorSlots();
   $('#t_sponsor').innerHTML='<option value="">Choose the sponsor</option>'+sp.map(x=>`<option value="${esc(x.r.id)}">${esc(x.r.company)} · ${esc(x.r.level)} (${x.have}/${x.f} rostered)</option>`).join('')+(t?.sponsorId&&!sp.some(x=>x.r.id===t.sponsorId)?`<option value="${esc(t.sponsorId)}">${esc(rows.find(r=>r.id===t.sponsorId)?.company||'Former sponsor')}</option>`:'');
   startOptions(t);
-  TF.forEach(k=>$('#t_'+k).value=t?(t[k]??''):'');
+  TF.forEach(k=>$('#t_'+k).value=t?(t[k]??''):'');$('#t_partee').checked=!!t?.partee;$('#parteeLbl').textContent=`Par-Tee activity package (${money(conf.parteePrice||0)}: 4 raffle tickets, 4 mulligans, 4 throws)`;
   $('#tTitle').textContent=t?'Edit '+t.name:'Add foursome';
   const kind=t?.kind||(sponsorId?'Sponsor foursome':'Paid team');
   document.querySelector(`input[name=kind][value="${kind}"]`).checked=true;setKind(kind);
@@ -904,7 +1090,7 @@ function openTeam(t,sponsorId){
   $('#t_sponsor').value=t?.sponsorId||sponsorId||'';
   if(sponsorId)$('#t_sponsor').dispatchEvent(new Event('change'));
   $('#tdel').hidden=!t;$('#terr').hidden=true;alsoCheck();startCheck();
-  $('#tMeta').textContent=metaOf(t);
+  $('#tMeta').textContent=metaOf(t);noteStrip('teams',t);
   tdlg.showModal();
 }
 $('#addTeam').addEventListener('click',()=>openTeam());
@@ -912,7 +1098,7 @@ $('#tfrm').addEventListener('submit',async e=>{
   e.preventDefault();if(!tcol){$('#terr').textContent='Shared storage is not connected, so this cannot be saved.';$('#terr').hidden=false;return}
   const d={kind:kindNow(),updatedAt:Date.now()};
   TF.forEach(k=>{const v=String($('#t_'+k).value).trim();d[k]=k==='fee'?(v===''?null:+v):v});
-  d.sponsorId=d.kind==='Sponsor foursome'?$('#t_sponsor').value:'';
+  d.sponsorId=d.kind==='Sponsor foursome'?$('#t_sponsor').value:'';d.partee=$('#t_partee').checked;
   if(d.kind==='Sponsor foursome'){d.fee=null;if(!d.sponsorId){$('#terr').textContent='Pick which sponsor this foursome comes with.';$('#terr').hidden=false;return}}
   if(!d.name)return;
   if(d.owner)try{localStorage.setItem('sotOwner',d.owner)}catch(x){}
@@ -928,9 +1114,9 @@ $('#tdel').addEventListener('click',async()=>{
 
 /* settings */
 async function saveConf(){render();try{await cfg?.set({...conf})}catch(x){showBanner(failMsg)}}
-$('#goalIn').addEventListener('change',()=>{conf.goal=+$('#goalIn').value||0;saveConf()});
+
 $('#teamPrice').addEventListener('change',()=>{const v=$('#teamPrice').value;conf.teamPrice=v===''?null:+v;saveConf()});
-$('#fieldCap').addEventListener('change',()=>{conf.fieldCap=Math.max(1,+$('#fieldCap').value||28);saveConf()});
+$('#maxPlayers').addEventListener('change',()=>{conf.maxPlayers=Math.max(4,+$('#maxPlayers').value||100);saveConf()});
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('.csv');if(!b)return;
@@ -944,15 +1130,129 @@ document.addEventListener('click',async e=>{
     list.forEach(t=>{const sp=rows.find(r=>r.id===t.sponsorId)?.company||'';[[t.captain,t.h1],[t.p2,t.h2],[t.p3,t.h3],[t.p4,t.h4]].forEach(([n,h],i)=>out.push([t.start||'TBD',t.name,i+1,n||'TBD',h,i===0?'Yes':'',i===0?t.email:'',i===0?t.phone:'',sp].map(q).join(',')))});
     return save('course-roster.csv',out.join('\n'));
   }
-  if(b.dataset.c==='t'){const head=['name','kind','sponsor','owner','status','fee','start','captain','h1','email','phone','p2','h2','p3','h3','p4','h4','next','notes'];
+  if(b.dataset.c==='t'){const head=['name','kind','sponsor','owner','status','fee','partee','start','captain','h1','email','phone','p2','h2','p3','h3','p4','h4','next','notes'];
     return save('golf-foursomes.csv',[head.join(','),...teams.map(t=>({...t,sponsor:rows.find(r=>r.id===t.sponsorId)?.company||''})).map(r=>head.map(k=>q(r[k])).join(','))].join('\n'))}
-  if(b.dataset.c==='k'){const head=['tid','committee','stream','title','owner','start','due','status','priority','deps','notes'];
+  if(b.dataset.c==='k'){const head=['tid','committee','stream','title','owner','owner2','start','due','status','priority','deps','notes'];
     return save('golf-tasks.csv',[head.join(','),...tasks.slice().sort((a,b)=>a.tid.localeCompare(b.tid)).map(r=>head.map(k=>q(r[k])).join(','))].join('\n'))}
   const spon=b.dataset.c==='s';
-  const head=spon?['company','seg','level','ask','committed','status','owner','contact','email','phone','address','connection','lifetime','history','logo','thanks','last','next','notes']:['company','type','cat','basket','item','value','status','owner','contact','email','phone','address','last','next','notes'];
+  const head=spon?['company','priority','seg','level','slot','digital','ask','committed','status','owner','contact','email','phone','address','connection','lifetime','history','logo','thanks','last','next','notes']:['company','priority','type','cat','basket','item','value','status','owner','contact','email','phone','address','last','next','notes'];
   const src=rows.filter(r=>spon?isSpon(r):!isSpon(r)).map(r=>({...r,history:histText(r.history)}));
   return save(spon?'golf-sponsors.csv':'golf-raffle-inkind.csv',[head.join(','),...src.map(r=>head.map(k=>q(r[k])).join(','))].join('\n'));
 });
+
+/* plan and targets */
+const pldlg=$('#pldlg');
+const PLF=['goal','winbackTarget','maxPlayers','teamPrice','addonPrice','parteePrice','digitalPrice','digitalCap'],PLT=['sponsor','teams','dayof','auction'],PLS=['eventName','eventDate','venue','inventoryNote'];
+function plSum(){const sum=PLT.reduce((a,k)=>a+(+$('#pl_t_'+k).value||0),0),g=+$('#pl_goal').value||0,mp=+$('#pl_maxPlayers').value||0;
+  $('#pl_capNote').textContent=mp?`${Math.floor(mp/4)} foursomes`:'';
+  $('#pl_sum').textContent=`Targets add up to ${money(sum)}${g&&sum!==g?`, ${money(Math.abs(g-sum))} ${sum<g?'short of':'over'} the goal`:', matching the goal'}.`}
+$('#editPlan').addEventListener('click',()=>{
+  PLF.forEach(k=>$('#pl_'+k).value=conf[k]??'');PLT.forEach(k=>$('#pl_t_'+k).value=conf.targets?.[k]??'');PLS.forEach(k=>$('#pl_'+k).value=conf[k]??'');
+  PLT.forEach(k=>$('#pl_n_'+k).value=conf.notes?.[k]??'');$('#plerr').hidden=true;plSum();pldlg.showModal()});
+$('#plfrm').addEventListener('input',plSum);
+$('#plfrm').addEventListener('submit',async e=>{e.preventDefault();if(!cfg){$('#plerr').textContent='Shared storage is not connected.';$('#plerr').hidden=false;return}
+  const num=v=>v===''?null:+v;
+  PLF.forEach(k=>conf[k]=num($('#pl_'+k).value));PLS.forEach(k=>conf[k]=$('#pl_'+k).value.trim());
+  conf.maxPlayers=Math.max(4,conf.maxPlayers||100);
+  conf.targets={...conf.targets,...Object.fromEntries(PLT.map(k=>[k,+$('#pl_t_'+k).value||0]))};
+  conf.notes={...conf.notes,...Object.fromEntries(PLT.map(k=>[k,$('#pl_n_'+k).value.trim()]))};
+  try{await cfg.set({...conf,updatedAt:Date.now()});pldlg.close();render()}catch(x){$('#plerr').textContent=failMsg;$('#plerr').hidden=false}});
+
+/* discussion */
+let nStatusF='open',noteSeen=0;const drafts={};
+try{noteSeen=+localStorage.getItem('noteSeen')||0}catch(e){}
+const threads=()=>notes.filter(n=>n.kind!=='reply'&&n.title);
+const repliesOf=id=>notes.filter(n=>n.kind==='reply'&&n.parent===id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+const lastAt=t=>Math.max(t.createdAt||0,...repliesOf(t.id).map(r=>r.createdAt||0));
+const meName=()=>{const me=window.backend?.me;if(!me)return '';const n=norm(me.name);return ownerNames().find(o=>norm(o)===n)||''};
+function tagsIn(text){
+  const t=String(text||'').toLowerCase(),names=ownerNames(),firsts={};
+  names.forEach(n=>{const f=n.split(' ')[0].toLowerCase();firsts[f]=(firsts[f]||0)+1});
+  return names.filter(n=>t.includes('@'+n.toLowerCase())||(firsts[n.split(' ')[0].toLowerCase()]===1&&new RegExp('@'+n.split(' ')[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(t)));
+}
+const fmtText=s=>esc(s).replace(/@([A-Za-z][A-Za-z.'-]*(?: [A-Z][A-Za-z.'-]*)?)/g,'<span class="mention">@$1</span>');
+const linkTarget=l=>{if(!l)return null;const [c,id]=l.split('/');const src={prospects:rows,teams,tasks}[c];return src?.find(x=>x.id===id)?{c,rec:src.find(x=>x.id===id)}:null};
+function markNotesSeen(){noteSeen=Date.now();try{localStorage.setItem('noteSeen',String(noteSeen))}catch(e){}renderNotes()}
+function renderNotes(){
+  const me=meEmail(),all=threads();
+  const nw=notes.filter(n=>(n.createdAt||0)>noteSeen&&n.by!==me).length;
+  $('#noteNew').hidden=!nw||curTab==='notes';$('#noteNew').textContent=nw;
+  const cc=$('#nComm').value;$('#nComm').innerHTML='<option value="">All committees</option>'+commNames().map(c=>`<option${c===cc?' selected':''}>${esc(c)}</option>`).join('');
+  const cw=$('#nWho').value;
+  $('#nWho').innerHTML='<option value="">Tagging anyone</option>'+ownerNames().map(o=>`<option value="${esc(o)}"${o===cw?' selected':''}>Tagging ${esc(o)}${o===meName()?' (you)':''}</option>`).join('');
+  const isOpen=t=>t.status!=='Resolved';
+  const base=all.filter(t=>(!cc||t.committee===cc)&&(!cw||(t.tags||[]).includes(cw)||repliesOf(t.id).some(r=>(r.tags||[]).includes(cw))));
+  $('#nChips').innerHTML=[['open','Open',base.filter(isOpen).length],['q','Open questions',base.filter(t=>isOpen(t)&&t.ntype==='Question').length],['res','Resolved',base.filter(t=>!isOpen(t)).length],['all','All',base.length]].map(([v,l,n])=>`<button type="button" class="chip" data-ns="${v}" aria-pressed="${nStatusF===v}">${esc(l)}<b>${n}</b></button>`).join('');
+  const q=norm($('#nq').value);
+  const list=base.filter(t=>(nStatusF==='all'||(nStatusF==='res'?!isOpen(t):nStatusF==='q'?isOpen(t)&&t.ntype==='Question':isOpen(t)))&&(!q||norm([t.title,t.body,t.byName,t.linkLabel,...repliesOf(t.id).map(r=>r.text+' '+r.byName)].join(' ')).includes(q))).sort((a,b)=>(isOpen(b)-isOpen(a))||lastAt(b)-lastAt(a));
+  // keep reply drafts and focus across re-renders
+  const ae=document.activeElement,focusId=ae?.dataset?.r,selStart=ae?.selectionStart;
+  $('#threads').innerHTML=list.map(t=>{const reps=repliesOf(t.id),lk=linkTarget(t.link),mine=t.by===me,fresh=lastAt(t)>noteSeen&&t.by!==me;
+    return `<article class="thread${isOpen(t)?'':' res'}" id="th-${esc(t.id)}" data-th="${esc(t.id)}"><header><h3>${esc(t.title)}</h3><span class="tag${t.ntype==='Question'?' sand':' line'}">${esc(t.ntype||'Note')}</span><span class="tag${isOpen(t)?' hi':''}">${isOpen(t)?'Open':'Resolved'}</span>${fresh?'<span class="late" style="font-size:13px">new</span>':''}</header>
+    <div class="by">${esc(t.byName||t.by)} · ${esc(fmtWhen(t.createdAt))}${t.committee?' · '+esc(t.committee):''}${t.link?` · About: ${lk?`<a data-go>${esc(t.linkLabel)}</a>`:esc(t.linkLabel||'a deleted record')}`:''}${(t.tags||[]).length?` · Tagged: ${t.tags.map(esc).join(', ')}`:''}${!isOpen(t)&&t.resolvedByName?` · Resolved by ${esc(t.resolvedByName)}`:''}</div>
+    ${t.body?`<div class="body">${fmtText(t.body)}</div>`:''}
+    ${reps.length?`<ul class="replies">${reps.map(r=>`<li data-rid="${esc(r.id)}"><div class="who"><b>${esc(r.byName||r.by)}</b> · ${esc(fmtWhen(r.createdAt))}${(r.createdAt||0)>noteSeen&&r.by!==me?' · <span class="late">new</span>':''}${r.by===me?' <button type="button" class="x" data-rdel>Delete</button>':''}</div><div class="txt">${fmtText(r.text)}</div></li>`).join('')}</ul>`:''}
+    <div class="reply"><textarea data-r="${esc(t.id)}" rows="1" placeholder="Reply… type @ and a name to tag someone" aria-label="Reply to ${esc(t.title)}"></textarea><button type="button" class="small primary" data-send>Reply</button></div>
+    <div class="tacts"><button type="button" class="small" data-res>${isOpen(t)?'Mark resolved':'Reopen'}</button>${mine?'<button type="button" class="small" data-edit>Edit</button>':''}</div></article>`}).join('')||`<div class="empty"><b>${all.length?'Nothing here':'No notes or questions yet'}</b>${all.length?'Try another filter.':'Post the first open question for the board.'}</div>`;
+  document.querySelectorAll('#threads textarea[data-r]').forEach(ta=>{ta.value=drafts[ta.dataset.r]||'';if(ta.dataset.r===focusId){ta.focus();try{ta.setSelectionRange(selStart,selStart)}catch(e){}}});
+  const by={};all.filter(isOpen).forEach(t=>{const k=t.committee||'No committee';by[k]=(by[k]||0)+1});
+  $('#nByComm').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<li data-nc="${esc(c==='No committee'?'':c)}" style="cursor:pointer"><span class="r">·</span><span>${esc(c)}</span><span class="num">${n}</span></li>`).join('')||'<li class="note" style="display:block">Nothing open.</li>';
+}
+$('#nChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;nStatusF=b.dataset.ns;renderNotes()});
+['#nq','#nComm','#nWho'].forEach(x=>$(x).addEventListener('input',renderNotes));
+$('#nByComm').addEventListener('click',e=>{const li=e.target.closest('[data-nc]');if(!li)return;$('#nComm').value=li.dataset.nc;nStatusF='open';renderNotes()});
+$('#threads').addEventListener('input',e=>{const id=e.target.dataset.r;if(id)drafts[id]=e.target.value});
+$('#threads').addEventListener('keydown',e=>{if(e.target.dataset.r&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();e.target.closest('.thread').querySelector('[data-send]').click()}});
+$('#threads').addEventListener('click',async e=>{
+  const art=e.target.closest('.thread');if(!art)return;const t=notes.find(n=>n.id===art.dataset.th);if(!t||!ncol)return;const me=window.backend?.me||{};
+  if(e.target.closest('[data-go]')){const lk=linkTarget(t.link);if(lk){({prospects:openForm,teams:openTeam,tasks:openTask})[lk.c](lk.rec)}return}
+  if(e.target.closest('[data-edit]'))return openNote(t);
+  if(e.target.closest('[data-send]')){const ta=art.querySelector('textarea'),text=ta.value.trim();if(!text)return;
+    const b=e.target.closest('[data-send]');b.disabled=true;
+    try{await ncol.add({kind:'reply',parent:t.id,parentTitle:t.title,text,tags:tagsIn(text),by:me.email,byName:me.name,createdAt:Date.now(),updatedAt:Date.now()});drafts[t.id]='';ta.value=''}catch(x){showBanner(failMsg)}
+    b.disabled=false;return}
+  if(e.target.closest('[data-res]')){const open=t.status!=='Resolved';
+    try{await ncol.doc(t.id).update(open?{status:'Resolved',resolvedBy:me.email,resolvedByName:me.name,resolvedAt:Date.now(),updatedAt:Date.now()}:{status:'Open',resolvedBy:'',resolvedByName:'',resolvedAt:null,updatedAt:Date.now()})}catch(x){showBanner(failMsg)}return}
+  const rd=e.target.closest('[data-rdel]');if(rd){if(rd.dataset.armed!=='1'){rd.dataset.armed='1';rd.textContent='Click again to delete';return}try{await ncol.doc(rd.closest('li').dataset.rid).delete()}catch(x){showBanner(failMsg)}}
+});
+function goThread(id){const n=notes.find(x=>x.id===id),tid=n?.kind==='reply'?n.parent:id;if(!notes.some(x=>x.id===tid)){showBanner('That note no longer exists.');return}
+  nStatusF='all';$('#nq').value='';$('#nComm').value='';$('#nWho').value='';location.hash='notes';setTab('notes');renderNotes();
+  const el=document.getElementById('th-'+tid);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000)}}
+// note strip inside sponsor, team and task dialogs
+function noteStrip(c,rec){const box=document.querySelector(`.dnotes[data-for="${c}"]`);if(!box)return;
+  if(!rec){box.innerHTML='';return}
+  const l=threads().filter(t=>t.link===c+'/'+rec.id),open=l.filter(t=>t.status!=='Resolved');
+  box.innerHTML=`${l.length?`<span>${open.length} open, ${l.length-open.length} resolved ${l.length===1?'note':'notes'}</span><button type="button" class="small" data-see>See discussion</button>`:'<span>No notes about this yet.</span>'}<button type="button" class="small" data-new>+ Add a note or question</button>`;
+  box.onclick=e=>{if(e.target.closest('[data-new]')){box.closest('dialog').close();openNote(null,c+'/'+rec.id)}
+    if(e.target.closest('[data-see]')){box.closest('dialog').close();nStatusF='all';$('#nq').value=labelFor(c,rec);location.hash='notes';setTab('notes');renderNotes()}}}
+const labelFor=(c,r)=>c==='prospects'?r.company:c==='teams'?r.name+' (foursome)':`${r.tid}: ${r.title}`;
+// note dialog
+const ndlg=$('#ndlg');let nEditing=null,nDelArmed=false;
+function openNote(t,link){
+  nEditing=t||null;nDelArmed=false;$('#ndel').textContent='Delete';
+  const lk=t?.link||link||'',cur=linkTarget(lk);
+  const c=t?.committee||(cur?.c==='tasks'?cur.rec.committee:'')||(cur?.c==='prospects'?(isSpon(cur.rec)?'Sponsorship':'Raffle & Silent Auction'):'')||(cur?.c==='teams'?'Golfer Experience':'')||'';
+  $('#n_committee').innerHTML='<option value="">No committee</option>'+commNames().map(n=>`<option${n===c?' selected':''}>${esc(n)}</option>`).join('');
+  const o=(cc,r)=>`<option value="${cc}/${esc(r.id)}"${cc+'/'+r.id===lk?' selected':''}>${esc(labelFor(cc,r))}</option>`;
+  $('#n_link').innerHTML='<option value="">Nothing specific</option>'+[['Sponsors','prospects',rows.filter(isSpon)],['Raffle, auction and in-kind','prospects',rows.filter(r=>!isSpon(r))],['Foursomes','teams',teams],['Tasks','tasks',tasks]].map(([g,cc,l])=>l.length?`<optgroup label="${g}">${l.slice().sort((a,b)=>labelFor(cc,a).localeCompare(labelFor(cc,b))).map(r=>o(cc,r)).join('')}</optgroup>`:'').join('')+(lk&&!cur?`<option value="${esc(lk)}" selected>${esc(t?.linkLabel||'Deleted record')}</option>`:'');
+  $('#n_tags').innerHTML=ownerNames().map(n=>`<label><input type="checkbox" value="${esc(n)}" ${(t?.tags||[]).includes(n)?'checked':''}>${esc(n)}</label>`).join('')||'<span class="note">Add board members on the Board tab to tag them.</span>';
+  $('#n_title').value=t?.title||'';$('#n_body').value=t?.body||'';
+  document.querySelector(`input[name=nkind][value="${t?.ntype||'Question'}"]`).checked=true;
+  $('#nTitle').textContent=t?'Edit note':'New note or question';$('#nsave').textContent=t?'Save':'Post';
+  $('#ndel').hidden=!t;$('#nerr').hidden=true;$('#nMeta').textContent=t?metaOf(t):'';ndlg.showModal();
+}
+$('#addNote').addEventListener('click',()=>openNote(null));
+$('#nfrm').addEventListener('submit',async e=>{e.preventDefault();if(!ncol){$('#nerr').textContent='Shared storage is not connected, so this cannot be saved.';$('#nerr').hidden=false;return}
+  const me=window.backend?.me||{},title=$('#n_title').value.trim(),body=$('#n_body').value.trim();if(!title)return;
+  const link=$('#n_link').value,cur=linkTarget(link);
+  const tags=[...new Set([...[...document.querySelectorAll('#n_tags input:checked')].map(i=>i.value),...tagsIn(body)])];
+  const d={kind:'thread',ntype:document.querySelector('input[name=nkind]:checked').value,title,body,committee:$('#n_committee').value,link,linkLabel:cur?labelFor(cur.c,cur.rec):(nEditing?.linkLabel&&link===nEditing.link?nEditing.linkLabel:''),tags,updatedAt:Date.now()};
+  $('#nsave').disabled=true;
+  try{if(nEditing){const {id,...prev}=nEditing;await ncol.doc(id).set({...prev,...d})}else{await ncol.add({...d,status:'Open',by:me.email,byName:me.name,createdAt:Date.now()})}ndlg.close();if(!nEditing){nStatusF='open';location.hash='notes';setTab('notes')}}
+  catch(x){$('#nerr').textContent='Save failed. Check your connection, or ask an admin to confirm your access.';$('#nerr').hidden=false}
+  $('#nsave').disabled=false});
+$('#ndel').addEventListener('click',async()=>{if(!nDelArmed){nDelArmed=true;$('#ndel').textContent=repliesOf(nEditing.id).length?'Delete note and its replies?':'Click again to delete';return}
+  try{for(const r of repliesOf(nEditing.id))await ncol.doc(r.id).delete();await ncol.doc(nEditing.id).delete();ndlg.close()}catch(x){$('#nerr').textContent='Delete failed. Only the person who posted a reply can delete it.';$('#nerr').hidden=false}});
 
 function showBanner(t){const b=$('#banner');b.textContent=t;b.hidden=false}
 
@@ -961,9 +1261,9 @@ render();
   const timer=setTimeout(()=>{if(!col)showBanner('Still connecting to the shared list. Check your connection and reload.')},10000);
   const db=await window.backend?.use?.('db');
   if(!db){clearTimeout(timer);showBanner('Shared list unavailable. Reload and sign in again.');return}
-  col=db.collection('prospects');tcol=db.collection('teams');mcol=db.collection('members');cfg=db.doc('config/main');pkdoc=db.doc('config/packages');kcol=db.collection('tasks');mscol=db.collection('milestones');cdoc=db.doc('config/committees');
+  col=db.collection('prospects');tcol=db.collection('teams');mcol=db.collection('members');cfg=db.doc('config/main');pkdoc=db.doc('config/packages');kcol=db.collection('tasks');mscol=db.collection('milestones');cdoc=db.doc('config/committees');ncol=db.collection('notes');
   const onErr=err=>{clearTimeout(timer);showBanner('Could not load the shared list ('+(err?.code||'error')+').')};
-  cfg.onSnapshot(s=>{const d=s.exists?s.data()||{}:{};conf={...structuredClone(DEF_CONF),...d,targets:{...DEF_CONF.targets,...(d.targets||{})},actual:{...DEF_CONF.actual,...(d.actual||{})}};$('#goalIn').value=conf.goal;$('#teamPrice').value=conf.teamPrice??'';$('#fieldCap').value=conf.fieldCap;render()},()=>{});
+  cfg.onSnapshot(s=>{const d=s.exists?s.data()||{}:{};conf={...structuredClone(DEF_CONF),...d,targets:{...DEF_CONF.targets,...(d.targets||{})},actual:{...DEF_CONF.actual,...(d.actual||{})}};$('#teamPrice').value=conf.teamPrice??'';$('#maxPlayers').value=conf.maxPlayers||100;render()},()=>{});
   pkdoc.onSnapshot(s=>{const l=s.exists?s.data()?.list:null;PK=Array.isArray(l)&&l.length?l:DEF_PK.slice();render()},()=>{});
   col.onSnapshot(snap=>{clearTimeout(timer);$('#banner').hidden=true;rows=snap.docs.map(d=>({status:'Not started',...d.data(),id:d.id})).filter(r=>r.company);render()},onErr);
   tcol.onSnapshot(snap=>{teams=snap.docs.map(d=>({status:'Prospect',kind:'Paid team',...d.data(),id:d.id})).filter(t=>t.name);render()},onErr);
@@ -971,6 +1271,7 @@ render();
   mscol.onSnapshot(snap=>{miles=snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.title&&m.date);render()},()=>{});
   cdoc.onSnapshot(s=>{comm=s.exists?{list:[],...s.data()}:{list:[]};render()},()=>{});
   window.backend.use('activity').then(f=>f&&f.onSnapshot(list=>{acts=list;renderActivity()},()=>{}));
+  ncol.onSnapshot(snap=>{notes=snap.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   mcol.onSnapshot(snap=>{members=snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.name);render()},onErr);
 })();
 }

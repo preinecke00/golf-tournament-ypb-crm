@@ -4,6 +4,7 @@ rules_version = '2';
 // verified Google account whose email has a document in /allow. Admins (allow/{email}.admin == true)
 // can also manage the allow list. The activity log is append-only: members can add entries
 // stamped with their own email and the server's clock, and nobody can edit or delete them.
+// Discussion posts (/notes) are signed by their author; see the notes block for who can change what.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -31,6 +32,21 @@ service cloud.firestore {
         && request.resource.data.by == email()
         && request.resource.data.at == request.time;
       allow update, delete: if false;
+    }
+
+    // Discussion: anyone on the list can post and reply as themselves. Only the author can edit
+    // a post; anyone can mark it resolved or reopen it. Authors (and the thread's author, for
+    // replies) can delete. Admins can do anything here so backups can be restored.
+    match /notes/{noteId} {
+      allow read: if isMember();
+      allow create: if isMember() && (request.resource.data.by == email() || isAdmin());
+      allow update: if isMember() && (isAdmin()
+        || (resource.data.by == email() && request.resource.data.by == resource.data.by)
+        || request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'resolvedBy', 'resolvedByName', 'resolvedAt', 'updatedAt', 'updatedBy', 'updatedByName']));
+      allow delete: if isMember() && (isAdmin() || resource.data.by == email()
+        || (resource.data.kind == 'reply'
+            && get(/databases/$(database)/documents/notes/$(resource.data.parent)).data.by == email()));
     }
 
     match /{collection}/{docId} {

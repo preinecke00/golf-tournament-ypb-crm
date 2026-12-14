@@ -13,7 +13,7 @@ export const firebaseConfig = {
   appId: "1:219158618956:web:25985cede46b0f1f02a5e9"
 };
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
-const COLLECTIONS = ['prospects', 'teams', 'members', 'tasks', 'milestones', 'config'];
+const COLLECTIONS = ['prospects', 'teams', 'members', 'tasks', 'milestones', 'config', 'notes'];
 const ACTIVITY_LIMIT = 500;
 const DEMO = new URLSearchParams(location.search).has('demo');
 
@@ -66,6 +66,7 @@ function labelOf(c, id, d = {}) {
   if (c === 'tasks') return `${d.tid || id}: ${d.title || ''}`;
   if (c === 'members') return d.name || id;
   if (c === 'milestones') return d.title || id;
+  if (c === 'notes') return d.kind === 'reply' ? `Reply on "${d.parentTitle || 'a note'}"` : (d.title || id);
   if (c === 'config') return { main: 'Event settings', packages: 'Sponsorship packages', committees: 'Committees' }[id] || id;
   return id;
 }
@@ -257,7 +258,7 @@ async function startDemo() {
   const { demoData } = await import('./demo.js');
   const seed = demoData();
   const store = memoryStore(seed);
-  const me = { email: 'jordan.ellis@example.com', name: 'Jordan Ellis' };
+  const me = { email: 'jordan.ellis@example.com', name: 'Jordan Ellis', admin: true };
   window.backend.me = me;
   const { db, log } = trackedDb(store, me);
   const api = {
@@ -302,7 +303,7 @@ async function startLive() {
     if (!rec) { showGate(`${email} is not on the access list yet.`, 'Ask an admin to add this email, then reload the page.', [['Use a different account', signOut]]); return; }
     if (started) { hideGate(); return; }
     started = true;
-    const me = { email, name: user.displayName || email };
+    const me = { email, name: user.displayName || email, admin: !!rec.admin };
     window.backend.me = me;
     const store = firestoreStore(F, fs);
     const { db, log } = trackedDb(store, me);

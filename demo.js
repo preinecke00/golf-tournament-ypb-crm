@@ -33,19 +33,26 @@ export function demoData() {
     ['Juniper Wine Bar', 'Swag: Bronze', 'Renew'], ['Cardinal HVAC', 'Birdie', 'New'], ['Meridian Health', 'Presenting', 'Win'],
     ['Saltwater Grill', 'Hole', 'Renew']
   ];
-  const price = { Presenting: 10000, Reception: 5000, Cart: 3500, Beverage: 2500, 'Driving range': 1500, 'Swag: Gold': 1750, 'Swag: Silver': 1250, 'Swag: Bronze': 750, Bag: 1500, 'Hole-in-one': 1350, Contest: 1350, Birdie: 900, Hole: 500 };
+  const price = { 'Premier Partner': 5000, 'Signature Partner': 3500, 'Tournament Partner': 2000, 'Community Partner': 1500, Birdie: 1000, Hole: 500 };
+  // [2027 package, named sponsorship] for each sample sponsor's past package
+  const map = { Presenting: ['Premier Partner', 'Golfer Gift'], Reception: ['Premier Partner', ''], Cart: ['Premier Partner', 'Cart'], Beverage: ['Signature Partner', 'Beverage'],
+    'Driving range': ['Tournament Partner', 'Driving Range'], 'Swag: Gold': ['Community Partner', 'Cooler'], 'Swag: Silver': ['Community Partner', ''], 'Swag: Bronze': ['Community Partner', 'Tee'],
+    Bag: ['Community Partner', 'Bag'], 'Hole-in-one': ['Tournament Partner', 'Longest Drive'], Contest: ['Tournament Partner', 'Closest to the Pin'], Birdie: ['Birdie', ''], Hole: ['Hole', ''] };
+  const pastName = { Presenting: 'Presenting', Reception: 'Reception', 'Driving range': 'Driving Range' };
   const segName = { Renew: 'Renew (last year)', Win: 'Win back', New: 'New prospect' };
   const prospects = {};
-  sponsors.forEach(([co, lvl, seg], i) => {
+  sponsors.forEach(([co, old, seg], i) => {
+    const [lvl, slot] = map[old];
     const status = seg === 'Renew' ? pick(['Committed', 'Committed', 'Received', 'In conversation', 'Contacted', 'Not started'])
       : seg === 'Win' ? pick(['Contacted', 'In conversation', 'Not started', 'Declined', 'Committed']) : pick(['Not started', 'Not started', 'Contacted', 'In conversation']);
     const yrs = seg === 'New' ? [] : seg === 'Win' ? [2022, 2023] : [2023, 2024, 2025].slice(Math.floor(rnd() * 2));
-    const history = Object.fromEntries(yrs.map(y => [String(y), lvl]));
+    const history = Object.fromEntries(yrs.map(y => [String(y), pastName[old] || old]));
     const p = price[lvl], committed = ['Committed', 'Received'].includes(status);
     prospects[id(co)] = {
       type: 'Sponsorship', company: co, contact: person(), ctitle: pick(['Owner', 'Marketing Director', 'Office Manager', 'VP, Community Relations', '']),
       email: '', phone: '', address: '', owner: i % 7 === 6 ? '' : names[i % 6 === 5 ? 9 : [0, 1, 4, 0, 1, 4][i % 6]], connection: rnd() < .3 ? `${pick(names)}'s ${pick(['cousin', 'neighbor', 'former coworker', 'client'])}` : '',
-      seg: segName[seg].replace(' (last year)', ' (2026)'), status, level: lvl, ask: p, committed: committed ? p : null,
+      seg: segName[seg].replace(' (last year)', ' (2026)'), status, level: lvl, slot, ask: p, committed: committed ? p : null,
+      priority: seg === 'Renew' ? 'High' : seg === 'Win' ? (i % 2 ? 'High' : 'Medium') : ['Medium', 'Low', ''][i % 3], digital: lvl === 'Hole' && i % 3 === 0,
       history, lifetime: yrs.length * p, logo: committed && rnd() < .5, thanks: status === 'Received',
       last: status === 'Not started' ? '' : day(-Math.floor(rnd() * 20) - 1), next: status === 'Not started' || committed || status === 'Declined' ? '' : day(Math.floor(rnd() * 24) - 6),
       notes: '', item: '', basket: '', value: null, cat: '', createdAt: now, updatedAt: now - i * 3600e3
@@ -69,7 +76,7 @@ export function demoData() {
     prospects[id(co)] = {
       type, company: co, contact: person(), ctitle: '', email: '', phone: '', address: '', owner: pick(['Hannah Cho', 'Lena Park', 'Chris Ramsey', '']),
       connection: '', seg: i % 3 ? 'Past raffle donor' : 'New prospect', status: pick(['Committed', 'Received', 'Contacted', 'Not started', 'Committed']),
-      level: '', ask: null, committed: null, item, basket, value, cat, logo: false, thanks: false, last: '', next: rnd() < .4 ? day(Math.floor(rnd() * 14) - 3) : '', notes: '', createdAt: now, updatedAt: now
+      level: '', ask: null, committed: null, item, basket, value, cat, priority: value >= 500 ? 'High' : i % 2 ? 'Medium' : '', logo: false, thanks: false, last: '', next: rnd() < .4 ? day(Math.floor(rnd() * 14) - 3) : '', notes: '', createdAt: now, updatedAt: now
     };
   });
 
@@ -78,9 +85,9 @@ export function demoData() {
   tnames.forEach((n, i) => {
     const full = i < 6, players = Array.from({ length: full ? 4 : 1 + (i % 3) }, person);
     teams[id(n)] = {
-      name: n, kind: 'Paid team', sponsorId: '', owner: pick(names), status: i < 5 ? 'Paid' : i < 7 ? 'Committed' : 'Prospect', fee: 600,
+      name: n, kind: 'Paid team', sponsorId: '', owner: pick(names), status: i < 5 ? 'Paid' : i < 7 ? 'Committed' : 'Prospect', fee: 800, partee: i % 2 === 0,
       captain: players[0] || '', p2: players[1] || '', p3: players[2] || '', p4: players[3] || '', h1: full ? String(8 + i) : '', h2: '', h3: '', h4: '',
-      email: '', phone: '', start: i < 5 ? `${i * 2 + 1}A` : '', next: i >= 7 ? day(i - 6) : '', notes: '', createdAt: now, updatedAt: now
+      email: '', phone: '', start: i < 5 ? `${i * 3 + 2}A` : i === 5 ? '17B' : '', next: i >= 7 ? day(i - 6) : '', notes: '', createdAt: now, updatedAt: now
     };
   });
 
@@ -113,7 +120,7 @@ export function demoData() {
   ];
   const owners = [['Jordan Ellis', 'Priya Natarajan', 'Devin Ortiz'], ['Lena Park', 'Hannah Cho'], ['Chris Ramsey', 'Hannah Cho'], ['Marcus Bell', 'Priya Natarajan', 'Taylor Brooks'], ['Sam Whitaker', 'Taylor Brooks']];
   const tasks = Object.fromEntries(T.map(([tid, c, stream, title, s, d, status], i) => [tid, {
-    tid, committee: C[c], stream, title, owner: i % 5 === 4 ? '' : owners[c][i % owners[c].length], start: day(s), due: day(d), status,
+    tid, committee: C[c], stream, title, owner: i % 5 === 4 ? '' : owners[c][i % owners[c].length], owner2: i % 4 === 1 ? owners[c][(i + 1) % owners[c].length] : '', start: day(s), due: day(d), status,
     priority: i % 3 ? 'High' : 'Medium', deps: '', notes: '', createdAt: now, updatedAt: now
   }]));
   const milestones = Object.fromEntries([
@@ -136,16 +143,25 @@ export function demoData() {
     ev(50, 'Sam Whitaker', 'tasks', 'T-061', 'T-061: Plan athlete-hole experience with the athletes', 'updated', [{ f: 'owner', from: '', to: 'Sam Whitaker' }, { f: 'status', from: 'Not Started', to: 'In Progress' }])
   ]);
   activity.seed30.before = { type: 'Raffle item', company: 'Old Town Framing', contact: 'Robin Shaw', owner: 'Lena Park', status: 'Contacted', item: 'Custom frame, $75 value', basket: 'Date Night basket', value: 75, cat: 'Other', seg: 'New prospect', createdAt: ago(200), updatedAt: ago(30) };
+  const note = (k, d) => [k, { status: 'Open', committee: '', link: '', linkLabel: '', tags: [], body: '', kind: 'thread', updatedAt: now, ...d }];
+  const rep = (k, parent, parentTitle, h, who, text, tags = []) => [k, { kind: 'reply', parent, parentTitle, text, tags, by: who.toLowerCase().replace(' ', '.') + '@example.com', byName: who, createdAt: ago(h), updatedAt: ago(h) }];
+  const notes = Object.fromEntries([
+    note('n1', { ntype: 'Question', title: 'How many hole signs can the course fit?', body: 'Two physical signs per hole, one on contest holes. @Marcus can you confirm the count with the course?', committee: 'Sponsorship', tags: ['Marcus Bell'], by: 'jordan.ellis@example.com', byName: 'Jordan Ellis', createdAt: ago(20) }),
+    rep('n1r1', 'n1', 'How many hole signs can the course fit?', 6, 'Marcus Bell', 'Asked the pro shop. Waiting to hear back.'),
+    note('n2', { ntype: 'Question', title: 'Price for the digital GPS ad?', body: 'Thinking $500 as an add-on for any sponsor, capped at 10.', committee: 'Sponsorship', by: 'priya.natarajan@example.com', byName: 'Priya Natarajan', createdAt: ago(48) }),
+    rep('n2r1', 'n2', 'Price for the digital GPS ad?', 40, 'Devin Ortiz', 'Works for me. 50 carts seeing it is a big reach.'),
+    note('n3', { ntype: 'Note', title: 'Boxed lunch vendor confirmed', body: 'Hometown Hoagies will do boxed lunches at cost.', committee: 'Golfer Experience', link: 'prospects/' + id('Hometown Hoagies'), linkLabel: 'Hometown Hoagies', status: 'Resolved', resolvedBy: 'taylor.brooks@example.com', resolvedByName: 'Taylor Brooks', resolvedAt: ago(10), by: 'taylor.brooks@example.com', byName: 'Taylor Brooks', createdAt: ago(70) })
+  ]);
   return {
-    activity,
+    activity, notes,
     prospects, teams, tasks, milestones,
     members: Object.fromEntries(members.map(([name, committees, role]) => [id(name), { name, committees, role: role || '', scratch: rnd() < .6, bottle: rnd() < .4, createdAt: now }])),
     config: {
       main: {
         title: 'Golf Tournament CRM', org: 'Charity Golf Classic (demo with sample data)', eventName: '3rd Annual', venue: 'Willow Creek Golf Club', eventDate: day(120),
-        goal: 60000, teamPrice: 600, fieldCap: 28, winbackTarget: 6000,
+        goal: 60000, teamPrice: 800, maxPlayers: 100, addonPrice: 500, parteePrice: 150, digitalPrice: 500, digitalCap: 10, winbackTarget: 6000,
         targets: { sponsor: 40000, teams: 7200, dayof: 9800, auction: 3000 }, actual: { dayof: 0, auction: 1250 },
-        notes: { sponsor: 'Last year: $24,000 from 21 sponsors.', teams: 'Last year: 9 teams at $600.', dayof: 'Last year: $8,100 day-of.', auction: 'Three lots planned.' }
+        notes: { sponsor: 'Last year: $24,000 from 21 sponsors.', teams: 'Last year: 9 teams at $600. Now $800.', dayof: 'Last year: $8,100 day-of.', auction: 'Three lots planned.' }
       },
       committees: { list: C.map(name => ({ name, lead: { 'Golfer Experience': 'Marcus Bell', Sponsorship: 'Jordan Ellis' }[name] || '' })), coordinator: 'Jordan Ellis' }
     }
